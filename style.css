@@ -111,6 +111,11 @@ h2 { margin: 0; }
 #login label { display: block; margin-bottom: 10px; }
 #login input { display: block; width: 100%; padding: 6px; font: inherit; }
 #login button { margin-right: 6px; padding: 6px 14px; font: inherit; cursor: pointer; }
+.password { display: flex; gap: 4px; margin-bottom: 10px; }
+#login .password input { flex: 1; min-width: 0; }
+#login #eye { margin: 0; padding: 4px 8px; }
+#eye[aria-pressed="true"] { background: #222; color: #fff; }
+#sync { margin: -8px 0 8px; font-size: 12px; color: #777; }
 #message { min-height: 1.5em; color: #c62828; }
 
 table { width: 100%; border-collapse: collapse; }

@@ -10,17 +10,24 @@
   <form id="login" hidden>
     <h1>Psaní všemi deseti</h1>
     <label>Jméno <input id="name" maxlength="30" autocomplete="username" required></label>
-    <label>Heslo <input id="password" type="password" autocomplete="current-password" required></label>
+    <label for="password">Heslo</label>
+    <div class="password">
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="button" id="eye" aria-label="Ukázat heslo" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
     <button value="in">Přihlásit</button>
     <button value="new">Založit účet</button>
     <p id="message" role="alert"></p>
-    <p class="note">Účet i pokrok se ukládají jen v tomhle prohlížeči. Nepoužívej heslo, které máš jinde.</p>
+    <p class="note" id="where">Účet i pokrok se ukládají jen v tomhle prohlížeči. Nepoužívej heslo, které máš jinde.</p>
   </form>
 
   <div id="app" hidden>
   <nav>
     <h1>Psaní všemi deseti</h1>
     <p><b id="who"></b> · <button id="logout" class="link">odhlásit</button></p>
+    <p id="sync" role="status"></p>
     <button id="progress" class="link">Můj pokrok</button>
     <ol id="lessons"></ol>
   </nav>
@@ -65,6 +72,8 @@
 
   <script src="lessons.js"></script>
   <script src="progress.js"></script>
+  <script src="config.js"></script>
+  <script src="cloud.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

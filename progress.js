@@ -1,6 +1,5 @@
-// Účty, ukládání a hodnocení. Všechno zůstává v localStorage tohohle prohlížeče.
-// shortcut: heslo jen odděluje lidi na jednom počítači, není to ochrana dat.
-// Přenos mezi počítači by potřeboval server.
+// Účty, ukládání a hodnocení. Základ je v localStorage, přes internet ho posílá cloud.js.
+// Bez nastaveného config.js heslo jen odděluje lidi na jednom počítači.
 
 const STORE = 'psani';
 
@@ -64,4 +63,17 @@ function advice(result, previous) {
   return tips;
 }
 
-if (typeof module !== 'undefined') module.exports = { grade, advice, worst };
+// Spojí pokrok ze dvou počítačů. Dokončené pokusy se nikdy nezahodí,
+// rozdělaná lekce se bere z toho, kde se psalo naposled.
+function mergeUsers(a, b) {
+  if (!a || !b) return a || b;
+  const [newer, older] = (a.updated || 0) >= (b.updated || 0) ? [a, b] : [b, a];
+  const done = {};
+  for (const name of Object.keys({ ...older.done, ...newer.done })) {
+    const byDate = new Map([...(older.done[name] || []), ...(newer.done[name] || [])].map(run => [run.date, run]));
+    done[name] = [...byDate.values()].sort((x, y) => x.date - y.date).slice(-20);
+  }
+  return { ...newer, done };
+}
+
+if (typeof module !== 'undefined') module.exports = { grade, advice, worst, mergeUsers };

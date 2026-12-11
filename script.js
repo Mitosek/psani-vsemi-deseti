@@ -43,6 +43,7 @@ $('login').addEventListener('submit', async e => {
   const password = $('password').value;
   if (!name || !password) return;
   const pass = await hashPassword(name, password);
+  if (cloudOn()) return onlineLogin(e.submitter.value === 'new', name, password, pass);
   const data = loadAll();
   const exists = Object.hasOwn(data.users, name);
 
@@ -57,10 +58,60 @@ $('login').addEventListener('submit', async e => {
   enter(name);
 });
 
+async function onlineLogin(isNew, name, password, pass) {
+  $('message').textContent = 'Připojuju…';
+  try {
+    const session = await cloudSign(isNew, name, password);
+    const remote = await cloudPull(session);
+    const data = loadAll();
+    let local = Object.hasOwn(data.users, name) ? data.users[name] : null;
+    // cizí místní účet se stejným jménem nepřepisujeme, jen ho odsuneme
+    if (local && local.pass !== pass) {
+      data.users[`${name} (místní)`] = local;
+      local = null;
+    }
+    // dřívější pokrok z tohohle počítače se přenese na internet
+    data.users[name] = mergeUsers(local, remote) || newUser(pass);
+    data.current = name;
+    data.session = session;
+    saveAll(data);
+    enter(name);
+    sync();
+  } catch (error) {
+    $('message').textContent = cloudError(error.message);
+  }
+}
+
+let timer, syncing = Promise.resolve();
+
+// jedno ukládání po druhém, ať se nepředbíhají
+function sync() {
+  clearTimeout(timer);
+  timer = null;
+  const { session } = loadAll();
+  const name = userName;
+  if (!cloudOn() || !session) return syncing;
+  syncing = syncing.then(async () => {
+    try {
+      const remote = await cloudPull(session);
+      if (userName !== name) return;
+      user = mergeUsers(user, remote);
+      keep();
+      marks();
+      await cloudPush(session, user);
+      $('sync').textContent = 'uloženo na internetu';
+    } catch {
+      $('sync').textContent = 'bez připojení, ukládám jen tady';
+    }
+  });
+  return syncing;
+}
+
 function enter(name) {
   userName = name;
   user = loadAll().users[name];
   $('login').reset();
+  if ($('password').type === 'text') $('eye').click();
   $('message').textContent = '';
   $('login').hidden = true;
   $('app').hidden = false;
@@ -69,9 +120,13 @@ function enter(name) {
   open(user.last);
 }
 
-$('logout').onclick = () => {
+$('logout').onclick = async () => {
+  await sync();
+  userName = null;
+  $('sync').textContent = '';
   const data = loadAll();
   delete data.current;
+  delete data.session;
   saveAll(data);
   $('app').hidden = true;
   $('login').hidden = false;
@@ -80,6 +135,13 @@ $('logout').onclick = () => {
 
 // přepisuje jen přihlášeného, ostatní účty nechá být
 function save() {
+  user.updated = Date.now();
+  keep();
+  // posílá se nejvýš jednou za 3 s
+  if (cloudOn()) timer ??= setTimeout(sync, 3000);
+}
+
+function keep() {
   const data = loadAll();
   data.users[userName] = user;
   saveAll(data);
@@ -104,8 +166,9 @@ function open(i) {
   input.value = prev = saved.typed;
   last = null;
 
+  // samotné otevření lekce nic neposílá, jinak by starý počítač přebil novější pokrok
   user.last = i;
-  save();
+  keep();
   $('title').textContent = name;
   show('practice');
   document.querySelectorAll('#lessons button').forEach((b, n) => b.classList.toggle('active', n === i));
@@ -301,6 +364,30 @@ $('again').onclick = restart;
 $('forward').onclick = () => open(current + 1);
 $('progress').onclick = overview;
 
-const remembered = loadAll();
-if (Object.hasOwn(remembered.users, remembered.current ?? '')) enter(remembered.current);
-else $('login').hidden = false;
+$('eye').onclick = () => {
+  const hidden = $('password').type === 'password';
+  $('password').type = hidden ? 'text' : 'password';
+  $('eye').setAttribute('aria-pressed', hidden);
+  $('eye').setAttribute('aria-label', hidden ? 'Skrýt heslo' : 'Ukázat heslo');
+};
+
+async function start() {
+  if (cloudOn()) $('where').textContent = 'Účet funguje na všech počítačích. Heslo aspoň 6 znaků, nepoužívej takové, které máš jinde.';
+  const data = loadAll();
+  const name = data.current;
+  if (!Object.hasOwn(data.users, name ?? '') || (cloudOn() && !data.session)) {
+    $('login').hidden = false;
+    return;
+  }
+  // nejdřív stáhnout, co přibylo na jiném počítači; bez internetu se jede z uloženého
+  if (cloudOn()) {
+    try {
+      data.users[name] = mergeUsers(data.users[name], await cloudPull(data.session));
+      saveAll(data);
+    } catch {
+      $('sync').textContent = 'bez připojení, ukládám jen tady';
+    }
+  }
+  enter(name);
+}
+start();
