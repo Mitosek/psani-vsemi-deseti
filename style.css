@@ -120,3 +120,27 @@ h2 { margin: 0; }
 
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 4px 8px; border-bottom: 1px solid #d8d4ca; text-align: left; }
+
+h1, h2, h3 { text-wrap: balance; }
+#stats, #summary, table { font-variant-numeric: tabular-nums; }
+button { touch-action: manipulation; }
+#login button:hover, #result button:hover { background: #222; color: #fff; }
+.link:hover { text-decoration-thickness: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus-visible { left: 8px; top: 8px; z-index: 1; padding: 6px 10px; background: #fff; }
+
+/* animace – hýbe se jen transform a opacity */
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } }
+#login, #practice, #result, #overview { animation: appear .25s ease-out; }
+#grade { animation: pop .4s ease-out; transform-origin: left center; }
+#tips li { animation: appear .3s ease-out backwards; animation-delay: .2s; }
+#tips li:nth-child(2) { animation-delay: .35s; }
+#tips li:nth-child(n+3) { animation-delay: .5s; }
+.key { transition: transform .1s ease-out; }
+.key.press { transform: translateY(-3px); }
+.key.down { transform: translateY(2px) scale(.94); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

@@ -60,6 +60,8 @@ $('login').addEventListener('submit', async e => {
 
 async function onlineLogin(isNew, name, password, pass) {
   $('message').textContent = 'Připojuju…';
+  const buttons = $('login').querySelectorAll('button[value]');
+  buttons.forEach(b => (b.disabled = true));
   try {
     const session = await cloudSign(isNew, name, password);
     const remote = await cloudPull(session);
@@ -79,6 +81,8 @@ async function onlineLogin(isNew, name, password, pass) {
     sync();
   } catch (error) {
     $('message').textContent = cloudError(error.message);
+  } finally {
+    buttons.forEach(b => (b.disabled = false));
   }
 }
 
@@ -188,6 +192,19 @@ function span(ch, cls) {
   return el;
 }
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+function animate(id, frames) {
+  if (!calm.matches) $(id).animate(frames, { duration: 220, easing: 'ease-out' });
+}
+
+// klávesa na obrazovce se pohne spolu s tou skutečnou
+const keyOnScreen = code => document.querySelector(`.key[data-code="${CSS.escape(code)}"]`);
+document.addEventListener('keydown', e => keyOnScreen(e.code)?.classList.add('down'));
+document.addEventListener('keyup', e => keyOnScreen(e.code)?.classList.remove('down'));
+// po Alt+Tab už keyup nepřijde
+addEventListener('blur', () => document.querySelectorAll('.key.down').forEach(k => k.classList.remove('down')));
+
 function render() {
   const line = lines[row];
   const typed = input.value;
@@ -258,6 +275,7 @@ function check() {
   if (last) time += Math.min(now - last, 5000);
   last = now;
 
+  const errorsBefore = errors;
   let same = 0;
   while (same < prev.length && prev[same] === value[same]) same++;
   if (same < prev.length) fixes++;
@@ -269,11 +287,13 @@ function check() {
     }
   }
   prev = value;
+  if (errors > errorsBefore) animate('typed', { transform: ['none', 'translateX(-7px)', 'translateX(6px)', 'translateX(-3px)', 'none'] });
 
   if (value === line) {
     if (row === lines.length - 1) return finish();
     row++;
     input.value = prev = '';
+    animate('target', { opacity: [0, 1], transform: ['translateY(14px)', 'none'] });
   }
   user.open[LESSONS[current].name] = { row, typed: prev, hits, errors, fixes, time, bad };
   save();

@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef">
   <title>Psaní všemi deseti</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <form id="login" hidden>
     <h1>Psaní všemi deseti</h1>
-    <label>Jméno <input id="name" maxlength="30" autocomplete="username" required></label>
+    <label>Jméno <input id="name" name="username" maxlength="30" autocomplete="username" spellcheck="false" required></label>
     <label for="password">Heslo</label>
     <div class="password">
-      <input id="password" type="password" autocomplete="current-password" required>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
       <button type="button" id="eye" aria-label="Ukázat heslo" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
@@ -24,6 +25,7 @@
   </form>
 
   <div id="app" hidden>
+  <a class="skip" href="#main">Přeskočit na lekci</a>
   <nav>
     <h1>Psaní všemi deseti</h1>
     <p><b id="who"></b> · <button id="logout" class="link">odhlásit</button></p>
@@ -32,7 +34,7 @@
     <ol id="lessons"></ol>
   </nav>
 
-  <main>
+  <main id="main" tabindex="-1">
     <header>
       <h2 id="title"></h2>
       <p id="stats"></p>
