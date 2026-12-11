@@ -194,3 +194,21 @@ dialog button { margin-right: 8px; }
 
 .me { font-weight: bold; background: var(--line); }
 #streak { margin: 0 0 10px; }
+
+/* graf pokroku */
+#charts { display: grid; gap: 14px; }
+#charts figure { margin: 0; padding: 12px 14px; font-size: 14px; }
+#charts svg { width: 100%; height: auto; overflow: visible; }
+#charts line { stroke: var(--line); stroke-width: 1; }
+#charts polyline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+#charts .dot { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+#charts .hit { fill: transparent; }
+#charts g:hover .dot { r: 6px; }
+#charts text { fill: var(--soft); font-size: 13px; }
+
+/* odznaky */
+#badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; padding: 0; list-style: none; }
+#badges li { padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; color: var(--soft); }
+#badges li.got { border: 2px solid var(--ink); background: var(--surface); color: var(--ink); }
+.badge-name { display: block; font: 17px Georgia, serif; }
+.badge-how { display: block; font-size: 13px; }

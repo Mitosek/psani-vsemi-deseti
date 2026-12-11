@@ -396,6 +396,7 @@ function finishTest() {
   runs.push({ date: score.date, speed: score.speed, accuracy: score.accuracy, errors, fixes, bad });
   if (runs.length > 20) runs.shift();
   addDay();
+  const badges = badgeTips();
   save();
 
   show('result', 'Test na minutu');
@@ -406,6 +407,7 @@ function finishTest() {
   const tips = [record && score.speed > record ? `Nový rekord! Dřív to bylo ${record}.` : record ? `Tvůj rekord je ${Math.max(record, score.speed)}.` : 'Tohle je tvůj první test.'];
   const canShare = cloudOn() && score.accuracy >= 90 && score.speed > 0;
   if (score.accuracy < 90) tips.push('Do žebříčku je potřeba přesnost aspoň 90 %.');
+  tips.push(...badges);
   list($('tips'), tips);
   resultButtons(false, canShare);
   $('again').focus();
@@ -480,6 +482,7 @@ function finish() {
   if (runs.length > 20) runs.shift();
   delete user.open[level.id];
   addDay();
+  tips.push(...badgeTips());
   save();
 
   show('result', `${levelName(level)} – ${level.label}`);
@@ -501,7 +504,50 @@ function list(el, texts) {
   }));
 }
 
+const badgeTips = () => newBadges(user, LEVELS).map(b => `Nový odznak: ${b.name}!`);
+
+const shortDate = day => new Date(`${day}T12:00`).toLocaleDateString('cs', { day: 'numeric', month: 'numeric' });
+
+// jednoduchá čárová křivka v SVG, jedna veličina na jeden graf
+function chart(el, points, key, unit) {
+  if (points.length < 2) {
+    el.textContent = 'Křivka se ukáže, až budeš psát aspoň ve dvou různých dnech.';
+    return;
+  }
+  const values = points.map(p => p[key]);
+  const low = Math.max(0, Math.floor(Math.min(...values) / 10 - 0.5) * 10);
+  let high = Math.ceil(Math.max(...values) / 10 + 0.5) * 10;
+  if (key === 'accuracy') high = Math.min(high, 100);
+  const x = i => 40 + (i * 520) / (points.length - 1);
+  const y = v => 140 - ((v - low) / (high - low || 1)) * 120;
+  const text = (tx, ty, anchor, content) => `<text x="${tx}" y="${ty}" text-anchor="${anchor}">${content}</text>`;
+  // do SVG jdou jen čísla a data, žádný text od uživatele
+  el.innerHTML = `<svg viewBox="0 0 600 170" role="img" aria-label="Od ${values[0]} do ${values.at(-1)} ${unit}">
+    ${[low, (low + high) / 2, high].map(v => `<line x1="40" x2="560" y1="${y(v)}" y2="${y(v)}"/>${text(32, y(v) + 4, 'end', v)}`).join('')}
+    <polyline points="${values.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
+    ${points.map((p, i) => `<g><circle class="hit" cx="${x(i)}" cy="${y(p[key])}" r="12"/><circle class="dot" cx="${x(i)}" cy="${y(p[key])}" r="4"/><title>${shortDate(p.day)}: ${p[key]} ${unit}</title></g>`).join('')}
+    ${text(x(points.length - 1) + 8, y(values.at(-1)) + 4, 'start', values.at(-1))}
+    ${text(40, 164, 'start', shortDate(points[0].day))}${text(560, 164, 'end', shortDate(points.at(-1).day))}
+  </svg>`;
+}
+
+function badgeList() {
+  $('badges').replaceChildren(...BADGES.map(badge => {
+    const got = user.badges.includes(badge.id);
+    const li = document.createElement('li');
+    li.className = got ? 'got' : '';
+    li.append(span(badge.name, 'badge-name'), span(got ? 'Máš ho' : badge.how, 'badge-how'));
+    return li;
+  }));
+}
+
 function overview() {
+  // i za to, co bylo napsané dřív, než odznaky vznikly
+  if (newBadges(user, LEVELS).length) save();
+  const points = dailyAverages(user);
+  chart($('speedchart'), points, 'speed', 'znaků/min');
+  chart($('accuracychart'), points, 'accuracy', '%');
+  badgeList();
   const done = LEVELS.filter(level => user.done[level.id]);
   const allBad = {};
   $('table').replaceChildren(...done.map(level => {
@@ -543,7 +589,7 @@ function settings() {
 $('wipe').onclick = async () => {
   if (!(await ask('Smažou se všechny hvězdy i rozdělané úrovně. Účet zůstane.'))) return;
   const { session } = loadAll();
-  user = { ...user, done: {}, open: {}, days: [], last: 0, resetAt: Date.now() };
+  user = { ...user, done: {}, open: {}, days: [], badges: [], last: 0, resetAt: Date.now() };
   save();
   await sync();
   if (cloudOn() && session) {
