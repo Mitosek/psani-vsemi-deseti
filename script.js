@@ -176,7 +176,9 @@ function menu() {
     card.append(heading, row);
     return card;
   });
-  $('groups').replaceChildren(...cards);
+  // dlouhé texty jsou volné pro všechny, ať je nemusí nikdo hledat dole
+  const isFree = group => !LESSONS[group].learn;
+  $('groups').replaceChildren(...cards.filter((_, i) => isFree(i)), ...cards.filter((_, i) => !isFree(i)));
 
   const earned = LEVELS.reduce((sum, level) => sum + best(level), 0);
   $('total').textContent = `Máš ${earned} z ${LEVELS.length * 3} hvězd.`;

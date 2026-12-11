@@ -41,7 +41,7 @@ function stars({ accuracy, speed }, group) {
 // úroveň se otevře, když je ta předchozí aspoň na jednu hvězdičku
 function unlocked(levels, i, done) {
   const passed = level => (done[level.id] || []).some(run => stars(run, level.group) > 0);
-  return i === 0 || Boolean(done[levels[i].id]) || passed(levels[i - 1]);
+  return i === 0 || Boolean(levels[i].free) || Boolean(done[levels[i].id]) || passed(levels[i - 1]);
 }
 
 // nejčastěji pokažené znaky: [[znak, počet], ...]

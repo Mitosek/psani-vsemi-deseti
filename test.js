@@ -37,6 +37,7 @@ for (const level of levels) {
 }
 assert.strictEqual(new Set(levels.map(l => l.id)).size, levels.length);
 assert(unlocked(levels, 0, {}));
+assert.deepStrictEqual(levels.filter((_, i) => unlocked(levels, i, {})).map(l => l.id), ['F J', 'Velký text (finále)', 'Anglický text']);
 assert(!unlocked(levels, 1, {}));
 assert(!unlocked(levels, 1, { 'F J': [{ accuracy: 80, speed: 50 }] }));
 assert(unlocked(levels, 1, { 'F J': [{ accuracy: 91, speed: 10 }] }));

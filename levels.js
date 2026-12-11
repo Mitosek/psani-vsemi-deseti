@@ -58,7 +58,7 @@ function buildLevels(lessons) {
   let learned = ' ';
   return lessons.flatMap((lesson, group) => {
     const first = { id: lesson.name, group, step: 1, label: 'Prsty', text: lesson.text };
-    if (!lesson.learn) return [{ ...first, label: 'Text' }];
+    if (!lesson.learn) return [{ ...first, label: 'Text', free: true }];
 
     const old = [...learned].filter(isLetter);
     learned += lesson.learn;
