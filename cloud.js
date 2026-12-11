@@ -45,6 +45,7 @@ async function cloudPush(session, user) {
 }
 
 function cloudError(message) {
+  if (message.includes('OPERATION_NOT_ALLOWED') || message.includes('CONFIGURATION_NOT_FOUND')) return 'Ve Firebase není zapnuté přihlašování Email/Password.';
   if (message.includes('EMAIL_EXISTS')) return 'Tohle jméno už někdo má.';
   if (message.includes('WEAK_PASSWORD')) return 'Heslo musí mít aspoň 6 znaků.';
   if (message.includes('INVALID')) return 'Špatné jméno nebo heslo. Jsi tu poprvé? Založ si účet.';
