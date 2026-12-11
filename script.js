@@ -444,7 +444,7 @@ async function board() {
   if (!cloudOn() || !session) return ($('boardnote').textContent = 'Žebříček funguje jen s účtem přes internet.');
   $('boardnote').textContent = 'Načítám…';
   try {
-    const entries = (await cloudScores(session)).sort(([, a], [, b]) => b.speed - a.speed).slice(0, 20);
+    const entries = (await cloudScores(session)).sort(([, a], [, b]) => compareScores(a, b)).slice(0, 20);
     $('scores').replaceChildren(...entries.map(([uid, e], i) => {
       const tr = tableRow([`${i + 1}.`, e.name, e.speed, `${e.accuracy} %`, new Date(e.date).toLocaleDateString('cs')]);
       tr.classList.toggle('me', uid === session.uid);

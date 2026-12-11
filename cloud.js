@@ -69,7 +69,7 @@ async function cloudScores(session) {
 // ukládá se jen nejlepší výsledek; vrací, jestli se zapsal
 async function cloudPostScore(session, entry) {
   const old = await request(await scoreUrl(session));
-  if (old && old.speed >= entry.speed) return false;
+  if (old && compareScores(old, entry) <= 0) return false;
   await request(await scoreUrl(session), { method: 'PUT', body: JSON.stringify(entry) });
   return true;
 }

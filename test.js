@@ -73,4 +73,7 @@ assert.strictEqual(longestStreak(psavec), 3);
 assert.deepStrictEqual(dailyAverages(psavec).map(p => p.speed), [80, 100, 60, 90]);
 assert.deepStrictEqual(newBadges(psavec, levels).map(b => b.id), ['first', 'streak3', 'speed100', 'clean']);
 assert.deepStrictEqual(newBadges(psavec, levels), []);
+const { compareScores } = require('./progress.js');
+const s = (name, speed, accuracy, date) => ({ name, speed, accuracy, date });
+assert.deepStrictEqual([s('d', 100, 95, 2), s('c', 100, 95, 1), s('b', 100, 99, 3), s('a', 120, 90, 4)].sort(compareScores).map(x => x.name), ['a', 'b', 'c', 'd']);
 console.log('OK');
