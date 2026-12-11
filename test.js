@@ -76,4 +76,8 @@ assert.deepStrictEqual(newBadges(psavec, levels), []);
 const { compareScores } = require('./progress.js');
 const s = (name, speed, accuracy, date) => ({ name, speed, accuracy, date });
 assert.deepStrictEqual([s('d', 100, 95, 2), s('c', 100, 95, 1), s('b', 100, 99, 3), s('a', 120, 90, 4)].sort(compareScores).map(x => x.name), ['a', 'b', 'c', 'd']);
+const { ORDERS } = require('./progress.js');
+const three = [s('x', 90, 99, 1), s('y', 120, 91, 2), s('z', 100, 95, 3)];
+const names = order => [...three].sort(ORDERS[order]).map(r => r.name).join('');
+assert.deepStrictEqual([names('speed'), names('accuracy'), names('date')], ['yzx', 'xzy', 'zyx']);
 console.log('OK');

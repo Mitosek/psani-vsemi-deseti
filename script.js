@@ -437,19 +437,35 @@ $('share').onclick = async () => {
   }
 };
 
+let entries = []; // naposledy stažený žebříček
+
+function renderScores() {
+  const { uid: me } = loadAll().session;
+  const order = ORDERS[$('order').value];
+  $('scores').replaceChildren(...[...entries].sort(([, a], [, b]) => order(a, b)).slice(0, 20).map(([uid, e], i) => {
+    const tr = tableRow([`${i + 1}.`, e.name, e.speed, `${e.accuracy} %`, new Date(e.date).toLocaleDateString('cs')]);
+    tr.classList.toggle('me', uid === me);
+    return tr;
+  }));
+}
+
+// vybrané řazení si prohlížeč pamatuje
+$('order').value = localStorage.getItem('psani-order') in ORDERS ? localStorage.getItem('psani-order') : 'speed';
+$('order').onchange = () => {
+  localStorage.setItem('psani-order', $('order').value);
+  renderScores();
+};
+
 async function board() {
   show('board', 'Žebříček');
+  entries = [];
   $('scores').replaceChildren();
   const { session } = loadAll();
   if (!cloudOn() || !session) return ($('boardnote').textContent = 'Žebříček funguje jen s účtem přes internet.');
   $('boardnote').textContent = 'Načítám…';
   try {
-    const entries = (await cloudScores(session)).sort(([, a], [, b]) => compareScores(a, b)).slice(0, 20);
-    $('scores').replaceChildren(...entries.map(([uid, e], i) => {
-      const tr = tableRow([`${i + 1}.`, e.name, e.speed, `${e.accuracy} %`, new Date(e.date).toLocaleDateString('cs')]);
-      tr.classList.toggle('me', uid === session.uid);
-      return tr;
-    }));
+    entries = await cloudScores(session);
+    renderScores();
     $('boardnote').textContent = entries.length ? '' : 'Zatím tu nikdo není. Udělej si test na minutu a buď první.';
   } catch (error) {
     $('boardnote').textContent = boardError(error);

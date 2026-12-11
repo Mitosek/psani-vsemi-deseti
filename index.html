@@ -78,12 +78,18 @@
       </section>
 
       <section id="board" hidden>
+        <label for="order">Řadit podle</label>
+        <select id="order">
+          <option value="speed">rychlosti</option>
+          <option value="accuracy">přesnosti</option>
+          <option value="date">data (nejnovější)</option>
+        </select>
         <p id="boardnote" role="status"></p>
         <table>
           <thead><tr><th>Pořadí</th><th>Jméno</th><th>Znaků/min</th><th>Přesnost</th><th>Kdy</th></tr></thead>
           <tbody id="scores"></tbody>
         </table>
-        <p class="note">Počítá se nejlepší minutový test s přesností aspoň 90&nbsp;%. Při stejné rychlosti rozhodne přesnost, pak to, kdo to dokázal dřív. Zapisuje se, jen když sám klikneš.</p>
+        <p class="note">Počítá se nejlepší minutový test s přesností aspoň 90&nbsp;%. Při shodě rozhodne rychlost, přesnost a pak to, kdo to dokázal dřív. Zapisuje se, jen když sám klikneš.</p>
       </section>
 
       <section id="overview" hidden>

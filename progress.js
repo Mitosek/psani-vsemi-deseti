@@ -91,6 +91,13 @@ function newBadges(user, levels) {
 // žebříček: rychlost, pak přesnost, a při úplné shodě má přednost ten, kdo to dokázal dřív
 const compareScores = (a, b) => b.speed - a.speed || b.accuracy - a.accuracy || a.date - b.date;
 
+// řazení, které si jde vybrat v žebříčku; shody vždycky rozhodne compareScores
+const ORDERS = {
+  speed: compareScores,
+  accuracy: (a, b) => b.accuracy - a.accuracy || compareScores(a, b),
+  date: (a, b) => b.date - a.date || compareScores(a, b),
+};
+
 // Hvězdičky: 1 = prošel, 2 a 3 chtějí navíc rychlost, která s dalšími skupinami roste.
 function targets(group) {
   return [
@@ -157,4 +164,4 @@ function mergeUsers(a, b) {
   return { ...newer, done, days: union('days'), badges: union('badges'), resetAt, open: knows ? newer.open : {}, last: knows ? newer.last : 0 };
 }
 
-if (typeof module !== 'undefined') module.exports = { compareScores, BADGES, newBadges, longestStreak, dailyAverages, dayKey, streak, targets, stars, unlocked, advice, worst, mergeUsers };
+if (typeof module !== 'undefined') module.exports = { ORDERS, compareScores, BADGES, newBadges, longestStreak, dailyAverages, dayKey, streak, targets, stars, unlocked, advice, worst, mergeUsers };

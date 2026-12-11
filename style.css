@@ -212,3 +212,5 @@ dialog button { margin-right: 8px; }
 #badges li.got { border: 2px solid var(--ink); background: var(--surface); color: var(--ink); }
 .badge-name { display: block; font: 17px Georgia, serif; }
 .badge-how { display: block; font-size: 13px; }
+
+#order { margin-left: 8px; margin-bottom: 12px; padding: 6px 10px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ink); border-radius: 6px; }
