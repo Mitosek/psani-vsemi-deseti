@@ -17,9 +17,29 @@ assert.deepStrictEqual(strokesFor('ď').map(s => s.code), ['Equal', 'KeyD']);
 assert.strictEqual(strokesFor('ď')[0].mod, 'ShiftLeft');
 assert.strictEqual(strokesFor('z')[0].code, 'KeyY');
 assert.strictEqual(strokesFor('@')[0].mod, 'AltRight');
-const { grade, advice } = require('./progress.js');
-assert.strictEqual(grade(100), 1);
-assert.strictEqual(grade(50), 5);
+const { stars, unlocked, advice } = require('./progress.js');
+assert.strictEqual(stars({ accuracy: 89, speed: 200 }, 0), 0);
+assert.strictEqual(stars({ accuracy: 100, speed: 0 }, 0), 1);
+assert.strictEqual(stars({ accuracy: 96, speed: 60 }, 0), 2);
+assert.strictEqual(stars({ accuracy: 99, speed: 90 }, 0), 3);
+
+const { buildLevels } = require('./levels.js');
+const levels = buildLevels(LESSONS);
+let known = ' ';
+for (const level of levels) {
+  const lesson = LESSONS[level.group];
+  if (level.step === 1) known += lesson.learn;
+  assert(level.text.length > 30, level.id);
+  for (const ch of level.text) {
+    assert(strokesFor(ch), `${level.id}: "${ch}" na klávesnici není`);
+    if (lesson.learn) assert(known.includes(ch), `${level.id}: "${ch}" se ještě neučilo`);
+  }
+}
+assert.strictEqual(new Set(levels.map(l => l.id)).size, levels.length);
+assert(unlocked(levels, 0, {}));
+assert(!unlocked(levels, 1, {}));
+assert(!unlocked(levels, 1, { 'F J': [{ accuracy: 80, speed: 50 }] }));
+assert(unlocked(levels, 1, { 'F J': [{ accuracy: 91, speed: 10 }] }));
 const tips = advice({ speed: 90, accuracy: 92, bad: { ř: 4, ' ': 1 } }, { speed: 80, accuracy: 95 });
 assert(tips.includes('Procvič si hlavně: ř (4×), mezera (1×).'));
 assert(tips.includes('Od minula jsi o 10 znaků/min rychlejší.'));
@@ -33,4 +53,7 @@ for (const merged of [mergeUsers(doma, skola), mergeUsers(skola, doma)]) {
   assert.strictEqual(merged.done['D K'].length, 1);
 }
 assert.strictEqual(mergeUsers(null, skola), skola);
+const smazano = { updated: 5, resetAt: 5, last: 0, open: {}, done: {} };
+assert.deepStrictEqual(mergeUsers({ ...doma, updated: 9, open: { x: 1 } }, smazano).done, {});
+assert.deepStrictEqual(mergeUsers({ ...doma, updated: 9, open: { x: 1 } }, smazano).open, {});
 console.log('OK');

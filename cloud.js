@@ -44,6 +44,17 @@ async function cloudPush(session, user) {
   await request(await userUrl(session), { method: 'PUT', body: JSON.stringify({ data: JSON.stringify(user) }) });
 }
 
+// nejdřív pokrok, potom samotný účet
+async function cloudDelete(session) {
+  await request(await userUrl(session), { method: 'DELETE' });
+  await request(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${CLOUD.apiKey}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken: idToken.value }),
+  });
+  idToken = null;
+}
+
 function cloudError(message) {
   if (message.includes('OPERATION_NOT_ALLOWED') || message.includes('CONFIGURATION_NOT_FOUND')) return 'Ve Firebase není zapnuté přihlašování Email/Password.';
   if (message.includes('EMAIL_EXISTS')) return 'Tohle jméno už někdo má.';

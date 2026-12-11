@@ -1,65 +1,99 @@
+/* Tři barvy: modrá, červená, krémová. Všechno ostatní jsou jejich odstíny. */
+:root {
+  --blue: #1d3557;
+  --red: #c8362f;
+  --cream: #f7f2e7;
+  --soft: color-mix(in srgb, var(--blue) 65%, white);
+  --line: color-mix(in srgb, var(--blue) 20%, white);
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-
-#app { display: flex; min-height: 100vh; }
 
 body {
   margin: 0;
   font-family: "Segoe UI", sans-serif;
-  color: #222;
-  background: #f6f4ef;
+  color: var(--blue);
+  background: var(--cream);
 }
-
-nav {
-  width: 220px;
-  flex-shrink: 0;
-  padding: 20px 12px;
-  border-right: 1px solid #d8d4ca;
-}
-h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; }
-h1 { font-size: 20px; margin: 0 0 14px; }
-nav ol { margin: 0; padding-left: 28px; color: #888; }
-nav ol button {
-  width: 100%;
-  padding: 3px 6px;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: #222;
-  text-align: left;
-  cursor: pointer;
-}
-nav ol button:hover { text-decoration: underline; }
-nav ol button.active { background: #222; color: #fff; }
-
-main { flex: 1; min-width: 0; max-width: 900px; padding: 20px 32px; }
-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; text-wrap: balance; }
 h2 { margin: 0; }
-#stats { margin: 0; color: #666; font-size: 14px; }
+a { color: var(--red); }
 
-.label { margin: 18px 0 4px; font-size: 13px; color: #777; }
+button {
+  padding: 8px 16px;
+  font: inherit;
+  color: var(--blue);
+  background: white;
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover:not(:disabled) { background: var(--line); }
+button.primary { background: var(--blue); color: var(--cream); }
+button.danger { background: var(--red); border-color: var(--red); color: white; }
+button.primary:hover, button.danger:hover:not(:disabled) { background: var(--blue); border-color: var(--blue); color: white; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+/* horní menu */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--blue);
+  color: var(--cream);
+  border-bottom: 4px solid var(--red);
+}
+nav strong { margin-right: 16px; font: 20px Georgia, serif; }
+nav button { background: none; border-color: transparent; color: var(--cream); padding: 6px 12px; }
+nav button:hover:not(:disabled) { background: color-mix(in srgb, var(--cream) 18%, transparent); }
+nav button.active { background: var(--cream); color: var(--blue); }
+#sync { margin-left: auto; font-size: 12px; opacity: .75; }
+
+main { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+#stats { margin: 0; color: var(--soft); font-size: 14px; }
+.card { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; }
+.note { font-size: 13px; color: var(--soft); }
+.stars { color: var(--red); letter-spacing: 3px; }
+
+/* rozcestník */
+#total { margin: 0 0 10px; }
+#groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.group { background: white; border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 8px; padding: 10px 12px 12px; }
+.group h3 { margin: 0 0 8px; font-size: 18px; }
+.levels { display: flex; gap: 6px; }
+.level { flex: 1; min-width: 0; padding: 6px 2px; font-size: 13px; }
+.level .stars { display: block; letter-spacing: 1px; }
+.level:disabled .stars { letter-spacing: 0; color: var(--soft); }
+.level:disabled { color: var(--soft); border-style: dashed; border-color: var(--line); background: var(--cream); }
+
+/* psaní */
+.label { margin: 18px 0 4px; font-size: 13px; color: var(--soft); }
 .line {
   font: 22px/1.6 Consolas, "Courier New", monospace;
   white-space: pre;
   overflow: hidden;
   min-height: 1.6em;
 }
-#target, #typed { padding: 6px 12px; background: #fff; border: 1px solid #d8d4ca; }
-#next { padding: 4px 13px; color: #aaa; }
-.done { color: #aaa; }
-.now { background: #ffe58a; border-bottom: 2px solid #222; }
-.wrong { color: #fff; background: #c62828; }
-.caret { border-left: 2px solid #222; }
+#target, #typed { padding: 6px 12px; background: white; border: 2px solid var(--line); border-radius: 8px; }
+#typed { border-color: var(--blue); }
+#next { padding: 4px 14px; color: var(--soft); opacity: .6; }
+.done { color: var(--soft); opacity: .6; }
+.now { background: var(--blue); color: white; border-radius: 2px; }
+.wrong { color: white; background: var(--red); }
+.caret { border-left: 2px solid var(--red); }
 #practice:not(:focus-within) .caret { border-color: transparent; }
-#practice:not(:focus-within) #typed { background: #eee; cursor: pointer; }
-#practice:not(:focus-within) #typed::after { content: "  klikni sem a piš"; color: #888; }
-
-/* pole, do kterého se opravdu píše – není vidět, ale má fokus */
+#practice:not(:focus-within) #typed { background: var(--cream); cursor: pointer; }
+#practice:not(:focus-within) #typed::after { content: "  klikni sem a piš"; color: var(--soft); }
 #input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-
 #hint { min-height: 1.5em; margin: 8px 0; }
 
-#keyboard { margin-top: 12px; max-width: 760px; }
+#keyboard { max-width: 760px; margin: 12px auto 0; }
 .row { display: flex; gap: 4px; margin-bottom: 4px; }
 .key {
   position: relative;
@@ -68,25 +102,22 @@ h2 { margin: 0; }
   display: flex;
   align-items: flex-end;
   padding: 4px 6px;
-  border: 1px solid #bbb6aa;
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
   font-size: 15px;
+  transition: transform .1s ease-out;
 }
-.key::after { content: attr(data-shift); position: absolute; top: 2px; right: 5px; font-size: 11px; color: #666; }
-
-/* barva = prst, stejné barvy pro obě ruce */
-.f0, .f8 { background: #f3dede; }
-.f1, .f7 { background: #f3ead2; }
-.f2, .f6 { background: #dfeedd; }
-.f3, .f5 { background: #dbe8f3; }
-.f4 { background: #e8e4dc; }
-
-.key.press { background: #222; border-color: #222; color: #fff; }
-.key.press::after { color: #ccc; }
-
-/* hmatové značky na F a J */
+.key::after { content: attr(data-shift); position: absolute; top: 2px; right: 5px; font-size: 11px; color: var(--soft); }
+/* odstín = prst, stejné pro obě ruce */
+.f0, .f8 { background: color-mix(in srgb, var(--blue) 30%, white); }
+.f1, .f7 { background: color-mix(in srgb, var(--blue) 8%, white); }
+.f2, .f6 { background: color-mix(in srgb, var(--blue) 20%, white); }
+.f3, .f5 { background: white; }
+.f4 { background: color-mix(in srgb, var(--blue) 8%, white); }
+.key.press { background: var(--red); border-color: var(--red); color: white; transform: translateY(-3px); }
+.key.press::after { color: white; }
+.key.down { transform: translateY(2px) scale(.94); }
 [data-code="KeyF"], [data-code="KeyJ"] { text-decoration: underline; font-weight: bold; }
-
 [data-code="Backspace"], [data-code="Tab"] { flex: 1.5; }
 [data-code="CapsLock"] { flex: 1.8; }
 [data-code="ShiftLeft"] { flex: 1.3; }
@@ -94,52 +125,48 @@ h2 { margin: 0; }
 [data-code="Space"] { flex: 0 0 45%; margin-left: 24%; }
 [data-code="AltRight"] { flex: 0 0 10%; }
 
-#result button { margin-right: 8px; padding: 8px 18px; font: inherit; cursor: pointer; }
-.note { margin-top: 20px; font-size: 13px; color: #777; }
-
-@media (max-width: 800px) {
-  #app { display: block; }
-  nav { width: auto; border-right: 0; }
-  main { padding: 12px; }
-  .key { height: 36px; padding: 2px; font-size: 12px; }
-}
-
-.mark { float: right; font-weight: bold; }
-.link { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
-
-#login { max-width: 320px; margin: 60px auto; padding: 0 16px; }
-#login label { display: block; margin-bottom: 10px; }
-#login input { display: block; width: 100%; padding: 6px; font: inherit; }
-#login button { margin-right: 6px; padding: 6px 14px; font: inherit; cursor: pointer; }
-.password { display: flex; gap: 4px; margin-bottom: 10px; }
-#login .password input { flex: 1; min-width: 0; }
-#login #eye { margin: 0; padding: 4px 8px; }
-#eye[aria-pressed="true"] { background: #222; color: #fff; }
-#sync { margin: -8px 0 8px; font-size: 12px; color: #777; }
-#message { min-height: 1.5em; color: #c62828; }
-
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 4px 8px; border-bottom: 1px solid #d8d4ca; text-align: left; }
-
-h1, h2, h3 { text-wrap: balance; }
+/* výsledek, pokrok, nastavení */
+#result { text-align: center; }
+#result ul { display: inline-block; text-align: left; }
+#result button { margin: 4px; }
+#grade { font-size: 48px; margin: 0; }
+#settings { max-width: 520px; margin: 0 auto; }
+#settings button { margin-right: 8px; }
+#settings a { overflow-wrap: anywhere; }
+#problem, #message { min-height: 1.5em; color: var(--red); }
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 #stats, #summary, table { font-variant-numeric: tabular-nums; }
-button { touch-action: manipulation; }
-#login button:hover, #result button:hover { background: #222; color: #fff; }
-.link:hover { text-decoration-thickness: 2px; }
+
+dialog { max-width: 360px; border: 3px solid var(--red); border-radius: 10px; padding: 18px 22px; color: var(--blue); }
+dialog::backdrop { background: color-mix(in srgb, var(--blue) 60%, transparent); }
+dialog h3 { margin-top: 0; }
+dialog button { margin-right: 8px; }
+
+/* přihlášení */
+#login { max-width: 360px; margin: 60px auto; border-top: 6px solid var(--red); }
+#login h1 { margin-top: 0; }
+#login label { display: block; margin-bottom: 10px; }
+#login input { display: block; width: 100%; padding: 8px; font: inherit; border: 1px solid var(--line); border-radius: 6px; }
+.password { display: flex; gap: 4px; margin-bottom: 14px; }
+#login .password input { flex: 1; min-width: 0; }
+#eye { padding: 4px 8px; }
+#eye[aria-pressed="true"] { background: var(--blue); color: white; }
+
 .skip { position: absolute; left: -999px; }
-.skip:focus-visible { left: 8px; top: 8px; z-index: 1; padding: 6px 10px; background: #fff; }
+.skip:focus-visible { left: 8px; top: 8px; z-index: 1; padding: 6px 10px; background: white; }
 
 /* animace – hýbe se jen transform a opacity */
 @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
-@keyframes pop { from { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } }
-#login, #practice, #result, #overview { animation: appear .25s ease-out; }
-#grade { animation: pop .4s ease-out; transform-origin: left center; }
-#tips li { animation: appear .3s ease-out backwards; animation-delay: .2s; }
-#tips li:nth-child(2) { animation-delay: .35s; }
-#tips li:nth-child(n+3) { animation-delay: .5s; }
-.key { transition: transform .1s ease-out; }
-.key.press { transform: translateY(-3px); }
-.key.down { transform: translateY(2px) scale(.94); }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.15); } }
+#login, #menu, #practice, #result, #overview, #settings, dialog[open] { animation: appear .25s ease-out; }
+#grade { animation: pop .5s ease-out; }
+#tips li { animation: appear .3s ease-out .2s backwards; }
+
+@media (max-width: 700px) {
+  main { padding: 12px; }
+  .key { height: 36px; padding: 2px; font-size: 12px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

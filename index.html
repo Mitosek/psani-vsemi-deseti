@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f4ef">
+  <meta name="theme-color" content="#1d3557">
   <title>Psaní všemi deseti</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <form id="login" hidden>
+  <form id="login" class="card" hidden>
     <h1>Psaní všemi deseti</h1>
     <label>Jméno <input id="name" name="username" maxlength="30" autocomplete="username" spellcheck="false" required></label>
     <label for="password">Heslo</label>
@@ -18,61 +18,92 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
-    <button value="in">Přihlásit</button>
+    <button value="in" class="primary">Přihlásit</button>
     <button value="new">Založit účet</button>
     <p id="message" role="alert"></p>
     <p class="note" id="where">Účet i pokrok se ukládají jen v tomhle prohlížeči. Nepoužívej heslo, které máš jinde.</p>
   </form>
 
   <div id="app" hidden>
-  <a class="skip" href="#main">Přeskočit na lekci</a>
-  <nav>
-    <h1>Psaní všemi deseti</h1>
-    <p><b id="who"></b> · <button id="logout" class="link">odhlásit</button></p>
-    <p id="sync" role="status"></p>
-    <button id="progress" class="link">Můj pokrok</button>
-    <ol id="lessons"></ol>
-  </nav>
+    <a class="skip" href="#main">Přeskočit na obsah</a>
+    <nav>
+      <strong>Psaní všemi deseti</strong>
+      <button data-view="menu">Lekce</button>
+      <button data-view="overview">Můj pokrok</button>
+      <button data-view="settings">Nastavení</button>
+      <span id="sync" role="status"></span>
+      <b id="who"></b>
+      <button id="logout">Odhlásit</button>
+    </nav>
 
-  <main id="main" tabindex="-1">
-    <header>
-      <h2 id="title"></h2>
-      <p id="stats"></p>
-    </header>
+    <main id="main" tabindex="-1">
+      <header>
+        <h2 id="title"></h2>
+        <p id="stats"></p>
+      </header>
 
-    <section id="practice">
-      <p class="label">Napiš tohle:</p>
-      <div id="target" class="line"></div>
-      <p class="label">Píšeš:</p>
-      <div id="typed" class="line"></div>
-      <div id="next" class="line"></div>
-      <input id="input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sem piš">
-      <p id="hint" aria-live="polite"></p>
-    </section>
+      <section id="menu">
+        <p id="total"></p>
+        <button id="resume" class="primary"></button>
+        <p class="note">Další úroveň se otevře, když tu před ní napíšeš aspoň na 90&nbsp;%.</p>
+        <div id="groups"></div>
+      </section>
 
-    <section id="result" hidden>
-      <h3 id="grade"></h3>
-      <p id="summary"></p>
-      <ul id="tips"></ul>
-      <button id="again">Zkusit znovu</button>
-      <button id="forward">Další lekce</button>
-      <p>Nebo si vyber jinou v seznamu.</p>
-    </section>
+      <section id="practice">
+        <p class="label">Napiš tohle:</p>
+        <div id="target" class="line"></div>
+        <p class="label">Píšeš:</p>
+        <div id="typed" class="line"></div>
+        <div id="next" class="line"></div>
+        <input id="input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sem piš">
+        <p id="hint" aria-live="polite"></p>
+        <div id="keyboard" aria-hidden="true"></div>
+        <p class="note">Ve Windows měj zapnutou klávesnici <b>Čeština (QWERTZ)</b>, přepíná se přes Win + mezerník. Esc začne úroveň od začátku.</p>
+      </section>
 
-    <section id="overview" hidden>
-      <ul id="totals"></ul>
-      <table>
-        <thead><tr><th>Lekce</th><th>Pokusů</th><th>Znaků/min</th><th>Přesnost</th><th>Známka</th></tr></thead>
-        <tbody id="table"></tbody>
-      </table>
-    </section>
+      <section id="result" class="card" hidden>
+        <p id="grade" class="stars"></p>
+        <h3 id="verdict"></h3>
+        <p id="summary"></p>
+        <ul id="tips"></ul>
+        <button id="forward" class="primary">Další úroveň</button>
+        <button id="again">Zkusit znovu</button>
+        <button data-view="menu">Zpět na lekce</button>
+      </section>
 
-    <div id="keyboard" aria-hidden="true"></div>
-    <p class="note">Ve Windows měj zapnutou klávesnici <b>Čeština (QWERTZ)</b>, přepíná se přes Win + mezerník. Esc začne lekci od začátku.</p>
-  </main>
+      <section id="overview" hidden>
+        <ul id="totals"></ul>
+        <table>
+          <thead><tr><th>Úroveň</th><th>Pokusů</th><th>Znaků/min</th><th>Přesnost</th><th>Hvězdy</th></tr></thead>
+          <tbody id="table"></tbody>
+        </table>
+      </section>
+
+      <section id="settings" class="card" hidden>
+        <h3>Účet</h3>
+        <p>Přihlášený: <b id="account"></b></p>
+        <h3>Potřebuješ pomoct?</h3>
+        <p>Napiš mi na <a href="mailto:matej.vendolsky10@gmail.com">matej.vendolsky10@gmail.com</a>.</p>
+        <h3>Smazání</h3>
+        <p>Tohle nejde vrátit zpátky.</p>
+        <button id="wipe" class="danger">Vymazat postup</button>
+        <button id="remove" class="danger">Vymazat účet</button>
+        <p id="problem" role="alert"></p>
+      </section>
+    </main>
   </div>
 
+  <dialog id="confirm">
+    <form method="dialog">
+      <h3>Jste si jistí?</h3>
+      <p id="question"></p>
+      <button value="no" autofocus>Ne, zpátky</button>
+      <button value="yes" class="danger">Ano, vymazat</button>
+    </form>
+  </dialog>
+
   <script src="lessons.js"></script>
+  <script src="levels.js"></script>
   <script src="progress.js"></script>
   <script src="config.js"></script>
   <script src="cloud.js"></script>

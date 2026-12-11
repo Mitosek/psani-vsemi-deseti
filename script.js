@@ -4,7 +4,8 @@ const input = $('input');
 const FINGERS = ['levý malík', 'levý prsteník', 'levý prostředník', 'levý ukazovák', 'palec', 'pravý ukazovák', 'pravý prostředník', 'pravý prsteník', 'pravý malík'];
 
 let userName, user;  // kdo je přihlášený a jeho uložená data
-let current = 0;     // číslo lekce
+const LEVELS = buildLevels(LESSONS);
+let current = 0;     // číslo úrovně
 let lines, row;      // řádky textu a na kterém jsme
 let prev;            // co bylo v řádku před posledním úhozem
 let hits, errors, fixes, time, bad, last;
@@ -25,15 +26,6 @@ for (const keys of ROWS) {
   }
   $('keyboard').append(div);
 }
-
-LESSONS.forEach((lesson, i) => {
-  const button = document.createElement('button');
-  button.append(lesson.name, span('', 'mark'));
-  button.onclick = () => open(i);
-  const li = document.createElement('li');
-  li.append(button);
-  $('lessons').append(li);
-});
 
 // --- přihlášení ---
 
@@ -101,7 +93,7 @@ function sync() {
       if (userName !== name) return;
       user = mergeUsers(user, remote);
       keep();
-      marks();
+      if (!$('menu').hidden) menu();
       await cloudPush(session, user);
       $('sync').textContent = 'uloženo na internetu';
     } catch {
@@ -119,22 +111,17 @@ function enter(name) {
   $('message').textContent = '';
   $('login').hidden = true;
   $('app').hidden = false;
-  $('who').textContent = name;
-  marks();
-  open(user.last);
+  $('who').textContent = $('account').textContent = name;
+  menu();
 }
 
 $('logout').onclick = async () => {
   await sync();
-  userName = null;
-  $('sync').textContent = '';
   const data = loadAll();
   delete data.current;
   delete data.session;
   saveAll(data);
-  $('app').hidden = true;
-  $('login').hidden = false;
-  $('name').focus();
+  leave();
 };
 
 // přepisuje jen přihlášeného, ostatní účty nechá být
@@ -153,35 +140,76 @@ function keep() {
 
 // --- průběh lekce ---
 
-function show(id) {
-  for (const section of ['practice', 'result', 'overview']) $(section).hidden = section !== id;
-  $('keyboard').hidden = id !== 'practice';
+const VIEWS = ['menu', 'practice', 'result', 'overview', 'settings'];
+
+function show(id, title) {
+  for (const view of VIEWS) $(view).hidden = view !== id;
+  $('title').textContent = title;
+  $('stats').textContent = '';
+  document.querySelectorAll('nav [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === id));
 }
+
+const levelName = level => `${LESSONS[level.group].name} · ${level.step}`;
+const starText = count => '★'.repeat(count) + '☆'.repeat(3 - count);
+const best = level => Math.max(0, ...(user.done[level.id] || []).map(run => stars(run, level.group)));
+
+// --- rozcestník ---
+
+function menu() {
+  const cards = LESSONS.map((lesson, group) => {
+    const card = document.createElement('div');
+    card.className = 'group';
+    const heading = document.createElement('h3');
+    heading.textContent = lesson.name;
+    const row = document.createElement('div');
+    row.className = 'levels';
+    LEVELS.forEach((level, i) => {
+      if (level.group !== group) return;
+      const button = document.createElement('button');
+      button.className = 'level';
+      button.disabled = !unlocked(LEVELS, i, user.done);
+      button.append(level.label, span(button.disabled ? 'zamčeno' : starText(best(level)), 'stars'));
+      button.setAttribute('aria-label', `${levelName(level)} ${level.label}, ${button.disabled ? 'zamčeno' : `hvězdy: ${best(level)} ze 3`}`);
+      button.onclick = () => open(i);
+      row.append(button);
+    });
+    card.append(heading, row);
+    return card;
+  });
+  $('groups').replaceChildren(...cards);
+
+  const earned = LEVELS.reduce((sum, level) => sum + best(level), 0);
+  $('total').textContent = `Máš ${earned} z ${LEVELS.length * 3} hvězd.`;
+  const resume = unlocked(LEVELS, user.last, user.done) ? user.last : 0;
+  $('resume').textContent = `Pokračovat: ${levelName(LEVELS[resume])}`;
+  $('resume').onclick = () => open(resume);
+  show('menu', 'Lekce');
+}
+
+// --- průběh úrovně ---
 
 function open(i) {
   current = i;
-  const { name, text } = LESSONS[i];
+  const { id, text } = LEVELS[i];
   lines = splitLines(text);
 
-  // rozdělaná lekce pokračuje tam, kde skončila
-  let saved = user.open[name];
+  // rozdělaná úroveň pokračuje tam, kde skončila
+  let saved = user.open[id];
   if (!saved || saved.row >= lines.length) saved = { row: 0, typed: '', hits: 0, errors: 0, fixes: 0, time: 0, bad: {} };
   ({ row, hits, errors, fixes, time, bad } = saved);
   input.value = prev = saved.typed;
   last = null;
 
-  // samotné otevření lekce nic neposílá, jinak by starý počítač přebil novější pokrok
+  // samotné otevření nic neposílá, jinak by starý počítač přebil novější pokrok
   user.last = i;
   keep();
-  $('title').textContent = name;
-  show('practice');
-  document.querySelectorAll('#lessons button').forEach((b, n) => b.classList.toggle('active', n === i));
+  show('practice', `${levelName(LEVELS[i])} – ${LEVELS[i].label}`);
   render();
   input.focus();
 }
 
 function restart() {
-  delete user.open[LESSONS[current].name];
+  delete user.open[LEVELS[current].id];
   open(current);
 }
 
@@ -295,29 +323,36 @@ function check() {
     input.value = prev = '';
     animate('target', { opacity: [0, 1], transform: ['translateY(14px)', 'none'] });
   }
-  user.open[LESSONS[current].name] = { row, typed: prev, hits, errors, fixes, time, bad };
+  user.open[LEVELS[current].id] = { row, typed: prev, hits, errors, fixes, time, bad };
   save();
   render();
 }
 
 // --- hodnocení ---
 
+const VERDICTS = ['Zkus to ještě jednou', 'Prošel jsi', 'Hodně dobré', 'Výborně'];
+
 function finish() {
-  const name = LESSONS[current].name;
+  const level = LEVELS[current];
   const result = { date: Date.now(), speed: speed(), accuracy: accuracy(), errors, fixes, bad };
-  const runs = (user.done[name] ||= []);
+  const runs = (user.done[level.id] ||= []);
   const tips = advice(result, runs.at(-1));
+  const count = stars(result, level.group);
+  const goal = targets(level.group)[count];
+  if (goal) tips.unshift(`Na ${count + 1}. hvězdu potřebuješ přesnost ${goal.accuracy} %${goal.speed ? ` a ${goal.speed} znaků/min` : ''}.`);
   runs.push(result);
   if (runs.length > 20) runs.shift();
-  delete user.open[name];
+  delete user.open[level.id];
   save();
-  marks();
 
-  $('grade').textContent = `Známka ${grade(result.accuracy)}`;
+  show('result', `${levelName(level)} – ${level.label}`);
+  $('grade').textContent = starText(count);
+  $('grade').setAttribute('aria-label', `Hvězdy: ${count} ze 3`);
+  $('verdict').textContent = VERDICTS[count];
   $('summary').textContent = `${result.speed} znaků/min · přesnost ${result.accuracy} % · chyby ${errors} · mazání ${fixes}`;
   list($('tips'), tips);
-  show('result');
-  $('forward').hidden = current === LESSONS.length - 1;
+  const next = current + 1;
+  $('forward').hidden = next === LEVELS.length || !unlocked(LEVELS, next, user.done);
   ($('forward').hidden ? $('again') : $('forward')).focus();
 }
 
@@ -329,26 +364,18 @@ function list(el, texts) {
   }));
 }
 
-// známka z nejlepšího pokusu vedle názvu lekce
-function marks() {
-  document.querySelectorAll('#lessons .mark').forEach((el, i) => {
-    const runs = user.done[LESSONS[i].name];
-    el.textContent = runs ? grade(Math.max(...runs.map(r => r.accuracy))) : '';
-  });
-}
-
 function overview() {
-  const done = LESSONS.filter(l => user.done[l.name]);
+  const done = LEVELS.filter(level => user.done[level.id]);
   const allBad = {};
-  $('table').replaceChildren(...done.map(({ name }) => {
-    const runs = user.done[name];
+  $('table').replaceChildren(...done.map(level => {
+    const runs = user.done[level.id];
     for (const run of runs) {
       for (const [ch, n] of Object.entries(run.bad)) allBad[ch] = (allBad[ch] || 0) + n;
     }
     const first = runs[0];
     const latest = runs.at(-1);
     const tr = document.createElement('tr');
-    for (const text of [name, runs.length, `${first.speed} → ${latest.speed}`, `${first.accuracy} → ${latest.accuracy} %`, grade(latest.accuracy)]) {
+    for (const text of [levelName(level), runs.length, `${first.speed} → ${latest.speed}`, `${first.accuracy} → ${latest.accuracy} %`, starText(best(level))]) {
       const td = document.createElement('td');
       td.textContent = text;
       tr.append(td);
@@ -356,20 +383,72 @@ function overview() {
     return tr;
   }));
 
-  const tips = [`Hotové lekce: ${done.length} z ${LESSONS.length}.`];
+  const passed = done.filter(best);
+  const tips = [`Splněné úrovně: ${passed.length} z ${LEVELS.length}.`];
   const weak = worst(allBad, 5);
   if (weak.length) tips.push(`Nejčastěji chybuješ v: ${weak.map(([ch]) => showChar(ch)).join(', ')}.`);
-  const poor = done.find(l => grade(user.done[l.name].at(-1).accuracy) > 2);
-  const next = LESSONS.find(l => !user.done[l.name]);
-  if (poor) tips.push(`Zopakuj si lekci ${poor.name}.`);
-  else if (next) tips.push(`Pokračuj lekcí ${next.name}.`);
-  else tips.push('Máš hotovo všechno. Teď už jen zrychlovat.');
+  const poor = done.find(level => best(level) < 2);
+  if (poor) tips.push(`Na víc hvězd zkus ${levelName(poor)}.`);
   list($('totals'), tips);
-
-  $('title').textContent = 'Můj pokrok';
-  $('stats').textContent = '';
-  show('overview');
+  show('overview', 'Můj pokrok');
 }
+
+// --- nastavení a mazání ---
+
+function ask(question) {
+  const dialog = $('confirm');
+  $('question').textContent = question;
+  dialog.returnValue = '';
+  dialog.showModal();
+  return new Promise(resolve => dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true }));
+}
+
+function settings() {
+  $('problem').textContent = '';
+  show('settings', 'Nastavení');
+}
+
+$('wipe').onclick = async () => {
+  if (!(await ask('Smažou se všechny hvězdy i rozdělané úrovně. Účet zůstane.'))) return;
+  user = { ...user, done: {}, open: {}, last: 0, resetAt: Date.now() };
+  save();
+  await sync();
+  menu();
+};
+
+$('remove').onclick = async () => {
+  if (!(await ask(`Účet ${userName} i s celým postupem zmizí nadobro.`))) return;
+  const { session } = loadAll();
+  clearTimeout(timer);
+  timer = null;
+  await syncing;
+  if (cloudOn() && session) {
+    try {
+      await cloudDelete(session);
+    } catch {
+      $('problem').textContent = 'Účet se nepodařilo smazat. Zkontroluj internet, odhlas se, znovu se přihlas a zkus to ještě jednou.';
+      return;
+    }
+  }
+  const data = loadAll();
+  delete data.users[userName];
+  delete data.current;
+  delete data.session;
+  saveAll(data);
+  leave();
+  $('message').textContent = 'Účet je smazaný.';
+};
+
+function leave() {
+  userName = null;
+  $('sync').textContent = '';
+  $('app').hidden = true;
+  $('login').hidden = false;
+  $('name').focus();
+}
+
+const views = { menu, overview, settings };
+document.querySelectorAll('[data-view]').forEach(b => (b.onclick = () => views[b.dataset.view]()));
 
 // píše se jen na konci řádku, opravuje se jen mazáním
 input.addEventListener('keydown', e => {
@@ -382,7 +461,6 @@ input.addEventListener('drop', e => e.preventDefault());
 $('practice').addEventListener('click', () => input.focus());
 $('again').onclick = restart;
 $('forward').onclick = () => open(current + 1);
-$('progress').onclick = overview;
 
 $('eye').onclick = () => {
   const hidden = $('password').type === 'password';

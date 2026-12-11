@@ -1,6 +1,6 @@
 # Psaní všemi deseti
 
-Trenažér psaní všemi deseti v češtině: lekce po písmenech, diakritika, čísla, speciální znaky a na konec dlouhý text.
+Trenažér psaní všemi deseti v češtině: skupiny písmen po třech úrovních, které se postupně odemykají, diakritika, čísla, speciální znaky a na konec dlouhý text.
 
 **Spustit:** https://mitosek.github.io/psani-vsemi-deseti/
 
