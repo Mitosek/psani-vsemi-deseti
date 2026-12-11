@@ -1,0 +1,117 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+#app { display: flex; min-height: 100vh; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  color: #222;
+  background: #f6f4ef;
+}
+
+nav {
+  width: 220px;
+  flex-shrink: 0;
+  padding: 20px 12px;
+  border-right: 1px solid #d8d4ca;
+}
+h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; }
+h1 { font-size: 20px; margin: 0 0 14px; }
+nav ol { margin: 0; padding-left: 28px; color: #888; }
+nav ol button {
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #222;
+  text-align: left;
+  cursor: pointer;
+}
+nav ol button:hover { text-decoration: underline; }
+nav ol button.active { background: #222; color: #fff; }
+
+main { flex: 1; min-width: 0; max-width: 900px; padding: 20px 32px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+h2 { margin: 0; }
+#stats { margin: 0; color: #666; font-size: 14px; }
+
+.label { margin: 18px 0 4px; font-size: 13px; color: #777; }
+.line {
+  font: 22px/1.6 Consolas, "Courier New", monospace;
+  white-space: pre;
+  overflow: hidden;
+  min-height: 1.6em;
+}
+#target, #typed { padding: 6px 12px; background: #fff; border: 1px solid #d8d4ca; }
+#next { padding: 4px 13px; color: #aaa; }
+.done { color: #aaa; }
+.now { background: #ffe58a; border-bottom: 2px solid #222; }
+.wrong { color: #fff; background: #c62828; }
+.caret { border-left: 2px solid #222; }
+#practice:not(:focus-within) .caret { border-color: transparent; }
+#practice:not(:focus-within) #typed { background: #eee; cursor: pointer; }
+#practice:not(:focus-within) #typed::after { content: "  klikni sem a piš"; color: #888; }
+
+/* pole, do kterého se opravdu píše – není vidět, ale má fokus */
+#input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+#hint { min-height: 1.5em; margin: 8px 0; }
+
+#keyboard { margin-top: 12px; max-width: 760px; }
+.row { display: flex; gap: 4px; margin-bottom: 4px; }
+.key {
+  position: relative;
+  flex: 1;
+  height: 46px;
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 6px;
+  border: 1px solid #bbb6aa;
+  border-radius: 4px;
+  font-size: 15px;
+}
+.key::after { content: attr(data-shift); position: absolute; top: 2px; right: 5px; font-size: 11px; color: #666; }
+
+/* barva = prst, stejné barvy pro obě ruce */
+.f0, .f8 { background: #f3dede; }
+.f1, .f7 { background: #f3ead2; }
+.f2, .f6 { background: #dfeedd; }
+.f3, .f5 { background: #dbe8f3; }
+.f4 { background: #e8e4dc; }
+
+.key.press { background: #222; border-color: #222; color: #fff; }
+.key.press::after { color: #ccc; }
+
+/* hmatové značky na F a J */
+[data-code="KeyF"], [data-code="KeyJ"] { text-decoration: underline; font-weight: bold; }
+
+[data-code="Backspace"], [data-code="Tab"] { flex: 1.5; }
+[data-code="CapsLock"] { flex: 1.8; }
+[data-code="ShiftLeft"] { flex: 1.3; }
+[data-code="ShiftRight"] { flex: 2.4; }
+[data-code="Space"] { flex: 0 0 45%; margin-left: 24%; }
+[data-code="AltRight"] { flex: 0 0 10%; }
+
+#result button { margin-right: 8px; padding: 8px 18px; font: inherit; cursor: pointer; }
+.note { margin-top: 20px; font-size: 13px; color: #777; }
+
+@media (max-width: 800px) {
+  #app { display: block; }
+  nav { width: auto; border-right: 0; }
+  main { padding: 12px; }
+  .key { height: 36px; padding: 2px; font-size: 12px; }
+}
+
+.mark { float: right; font-weight: bold; }
+.link { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
+
+#login { max-width: 320px; margin: 60px auto; padding: 0 16px; }
+#login label { display: block; margin-bottom: 10px; }
+#login input { display: block; width: 100%; padding: 6px; font: inherit; }
+#login button { margin-right: 6px; padding: 6px 14px; font: inherit; cursor: pointer; }
+#message { min-height: 1.5em; color: #c62828; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 4px 8px; border-bottom: 1px solid #d8d4ca; text-align: left; }

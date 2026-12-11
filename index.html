@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Psaní všemi deseti</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <form id="login" hidden>
+    <h1>Psaní všemi deseti</h1>
+    <label>Jméno <input id="name" maxlength="30" autocomplete="username" required></label>
+    <label>Heslo <input id="password" type="password" autocomplete="current-password" required></label>
+    <button value="in">Přihlásit</button>
+    <button value="new">Založit účet</button>
+    <p id="message" role="alert"></p>
+    <p class="note">Účet i pokrok se ukládají jen v tomhle prohlížeči. Nepoužívej heslo, které máš jinde.</p>
+  </form>
+
+  <div id="app" hidden>
+  <nav>
+    <h1>Psaní všemi deseti</h1>
+    <p><b id="who"></b> · <button id="logout" class="link">odhlásit</button></p>
+    <button id="progress" class="link">Můj pokrok</button>
+    <ol id="lessons"></ol>
+  </nav>
+
+  <main>
+    <header>
+      <h2 id="title"></h2>
+      <p id="stats"></p>
+    </header>
+
+    <section id="practice">
+      <p class="label">Napiš tohle:</p>
+      <div id="target" class="line"></div>
+      <p class="label">Píšeš:</p>
+      <div id="typed" class="line"></div>
+      <div id="next" class="line"></div>
+      <input id="input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sem piš">
+      <p id="hint" aria-live="polite"></p>
+    </section>
+
+    <section id="result" hidden>
+      <h3 id="grade"></h3>
+      <p id="summary"></p>
+      <ul id="tips"></ul>
+      <button id="again">Zkusit znovu</button>
+      <button id="forward">Další lekce</button>
+      <p>Nebo si vyber jinou v seznamu.</p>
+    </section>
+
+    <section id="overview" hidden>
+      <ul id="totals"></ul>
+      <table>
+        <thead><tr><th>Lekce</th><th>Pokusů</th><th>Znaků/min</th><th>Přesnost</th><th>Známka</th></tr></thead>
+        <tbody id="table"></tbody>
+      </table>
+    </section>
+
+    <div id="keyboard" aria-hidden="true"></div>
+    <p class="note">Ve Windows měj zapnutou klávesnici <b>Čeština (QWERTZ)</b>, přepíná se přes Win + mezerník. Esc začne lekci od začátku.</p>
+  </main>
+  </div>
+
+  <script src="lessons.js"></script>
+  <script src="progress.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
