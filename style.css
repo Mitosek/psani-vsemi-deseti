@@ -1,6 +1,6 @@
-/* Tři barvy: modrá, červená, krémová. Všechno ostatní jsou jejich odstíny. */
+/* Tři barvy: velmi tmavá modř a krémová, červená jen na chyby a mazání. */
 :root {
-  --blue: #1d3557;
+  --blue: #0d1321;
   --red: #c8362f;
   --cream: #f7f2e7;
   /* role barev, tmavý režim je jen prohodí */
@@ -14,8 +14,8 @@
 }
 :root[data-theme="dark"] {
   --ink: var(--cream);
-  --page: color-mix(in srgb, var(--blue) 50%, black);
-  --surface: color-mix(in srgb, var(--blue) 80%, black);
+  --page: var(--blue);
+  --surface: color-mix(in srgb, var(--blue) 92%, white);
   --solid: var(--cream);
   --on-solid: var(--blue);
   --warn: color-mix(in srgb, var(--red) 55%, white);
@@ -37,7 +37,7 @@ body {
 }
 h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; text-wrap: balance; }
 h2 { margin: 0; }
-a { color: var(--warn); }
+a { color: var(--ink); }
 
 button {
   padding: 8px 16px;
@@ -54,7 +54,8 @@ button.primary { background: var(--solid); color: var(--on-solid); }
 button.danger { background: var(--red); border-color: var(--red); color: white; }
 button.primary:hover, button.danger:hover:not(:disabled) { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
 button:disabled { cursor: default; }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+nav :focus-visible { outline-color: var(--cream); }
 
 /* horní menu */
 nav {
@@ -65,7 +66,7 @@ nav {
   padding: 10px 20px;
   background: var(--blue);
   color: var(--cream);
-  border-bottom: 4px solid var(--red);
+  border-bottom: 1px solid color-mix(in srgb, var(--cream) 30%, transparent);
 }
 nav strong { margin-right: 8px; font: 18px Georgia, serif; }
 nav button { background: none; border-color: transparent; color: var(--cream); padding: 5px 8px; font-size: 14px; }
@@ -78,7 +79,7 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 #stats { margin: 0; color: var(--soft); font-size: 14px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; }
 .note { font-size: 13px; color: var(--soft); }
-.stars { color: var(--warn); letter-spacing: 3px; }
+.stars { color: var(--ink); letter-spacing: 3px; }
 
 /* rozcestník */
 #total { margin: 0 0 10px; }
@@ -105,7 +106,7 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .done { color: var(--soft); opacity: .6; }
 .now { background: var(--solid); color: var(--on-solid); border-radius: 2px; }
 .wrong { color: white; background: var(--red); }
-.caret { border-left: 2px solid var(--red); }
+.caret { border-left: 2px solid var(--ink); }
 #practice:not(:focus-within) .caret { border-color: transparent; }
 #practice:not(:focus-within) #typed { background: var(--page); cursor: pointer; }
 #practice:not(:focus-within) #typed::after { content: "  klikni sem a piš"; color: var(--soft); }
@@ -133,8 +134,8 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .f2, .f6 { background: color-mix(in srgb, var(--ink) 20%, var(--surface)); }
 .f3, .f5 { background: color-mix(in srgb, var(--ink) 0%, var(--surface)); }
 .f4 { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
-.key.press { background: var(--red); border-color: var(--red); color: white; transform: translateY(-3px); }
-.key.press::after { color: white; }
+.key.press { background: var(--solid); border-color: var(--solid); color: var(--on-solid); transform: translateY(-3px); }
+.key.press::after { color: var(--on-solid); }
 .key.down { transform: translateY(2px) scale(.94); }
 [data-code="KeyF"], [data-code="KeyJ"] { text-decoration: underline; font-weight: bold; }
 [data-code="Backspace"], [data-code="Tab"] { flex: 1.5; }
@@ -163,12 +164,12 @@ dialog h3 { margin-top: 0; }
 dialog button { margin-right: 8px; }
 
 /* přihlášení */
-#login { max-width: 360px; margin: 60px auto; border-top: 6px solid var(--red); }
+#login { max-width: 360px; margin: 60px auto; border-top: 6px solid var(--ink); }
 #login h1 { margin-top: 0; }
 #login label { display: block; margin-bottom: 10px; }
-#login input { display: block; width: 100%; padding: 8px; font: inherit; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface); }
-.password { display: flex; gap: 4px; margin-bottom: 14px; }
-#login .password input { flex: 1; min-width: 0; }
+#login input { display: block; margin-top: 8px; width: 100%; padding: 8px; font: inherit; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface); }
+.password { display: flex; gap: 6px; margin: -2px 0 14px; }
+#login .password input { flex: 1; min-width: 0; margin-top: 0; }
 #eye { padding: 4px 8px; }
 #eye[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
 
