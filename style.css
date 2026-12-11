@@ -3,8 +3,27 @@
   --blue: #1d3557;
   --red: #c8362f;
   --cream: #f7f2e7;
-  --soft: color-mix(in srgb, var(--blue) 65%, white);
-  --line: color-mix(in srgb, var(--blue) 20%, white);
+  /* role barev, tmavý režim je jen prohodí */
+  --ink: var(--blue);
+  --page: var(--cream);
+  --surface: white;
+  --solid: var(--blue);
+  --on-solid: var(--cream);
+  --warn: var(--red);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink: var(--cream);
+  --page: color-mix(in srgb, var(--blue) 50%, black);
+  --surface: color-mix(in srgb, var(--blue) 80%, black);
+  --solid: var(--cream);
+  --on-solid: var(--blue);
+  --warn: color-mix(in srgb, var(--red) 55%, white);
+  color-scheme: dark;
+}
+body, dialog {
+  --soft: color-mix(in srgb, var(--ink) 65%, var(--surface));
+  --line: color-mix(in srgb, var(--ink) 20%, var(--surface));
 }
 
 * { box-sizing: border-box; }
@@ -13,27 +32,27 @@
 body {
   margin: 0;
   font-family: "Segoe UI", sans-serif;
-  color: var(--blue);
-  background: var(--cream);
+  color: var(--ink);
+  background: var(--page);
 }
 h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; text-wrap: balance; }
 h2 { margin: 0; }
-a { color: var(--red); }
+a { color: var(--warn); }
 
 button {
   padding: 8px 16px;
   font: inherit;
-  color: var(--blue);
-  background: white;
-  border: 1px solid var(--blue);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
   border-radius: 6px;
   cursor: pointer;
   touch-action: manipulation;
 }
 button:hover:not(:disabled) { background: var(--line); }
-button.primary { background: var(--blue); color: var(--cream); }
+button.primary { background: var(--solid); color: var(--on-solid); }
 button.danger { background: var(--red); border-color: var(--red); color: white; }
-button.primary:hover, button.danger:hover:not(:disabled) { background: var(--blue); border-color: var(--blue); color: white; }
+button.primary:hover, button.danger:hover:not(:disabled) { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
@@ -48,8 +67,8 @@ nav {
   color: var(--cream);
   border-bottom: 4px solid var(--red);
 }
-nav strong { margin-right: 16px; font: 20px Georgia, serif; }
-nav button { background: none; border-color: transparent; color: var(--cream); padding: 6px 12px; }
+nav strong { margin-right: 8px; font: 18px Georgia, serif; }
+nav button { background: none; border-color: transparent; color: var(--cream); padding: 5px 8px; font-size: 14px; }
 nav button:hover:not(:disabled) { background: color-mix(in srgb, var(--cream) 18%, transparent); }
 nav button.active { background: var(--cream); color: var(--blue); }
 #sync { margin-left: auto; font-size: 12px; opacity: .75; }
@@ -57,20 +76,20 @@ nav button.active { background: var(--cream); color: var(--blue); }
 main { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 #stats { margin: 0; color: var(--soft); font-size: 14px; }
-.card { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; }
 .note { font-size: 13px; color: var(--soft); }
-.stars { color: var(--red); letter-spacing: 3px; }
+.stars { color: var(--warn); letter-spacing: 3px; }
 
 /* rozcestník */
 #total { margin: 0 0 10px; }
 #groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-.group { background: white; border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 8px; padding: 10px 12px 12px; }
+.group { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 8px; padding: 10px 12px 12px; }
 .group h3 { margin: 0 0 8px; font-size: 18px; }
 .levels { display: flex; gap: 6px; }
 .level { flex: 1; min-width: 0; padding: 6px 2px; font-size: 13px; }
 .level .stars { display: block; letter-spacing: 1px; }
 .level:disabled .stars { letter-spacing: 0; color: var(--soft); }
-.level:disabled { color: var(--soft); border-style: dashed; border-color: var(--line); background: var(--cream); }
+.level:disabled { color: var(--soft); border-style: dashed; border-color: var(--line); background: var(--page); }
 
 /* psaní */
 .label { margin: 18px 0 4px; font-size: 13px; color: var(--soft); }
@@ -80,15 +99,15 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
   overflow: hidden;
   min-height: 1.6em;
 }
-#target, #typed { padding: 6px 12px; background: white; border: 2px solid var(--line); border-radius: 8px; }
-#typed { border-color: var(--blue); }
+#target, #typed { padding: 6px 12px; background: var(--surface); border: 2px solid var(--line); border-radius: 8px; }
+#typed { border-color: var(--ink); }
 #next { padding: 4px 14px; color: var(--soft); opacity: .6; }
 .done { color: var(--soft); opacity: .6; }
-.now { background: var(--blue); color: white; border-radius: 2px; }
+.now { background: var(--solid); color: var(--on-solid); border-radius: 2px; }
 .wrong { color: white; background: var(--red); }
 .caret { border-left: 2px solid var(--red); }
 #practice:not(:focus-within) .caret { border-color: transparent; }
-#practice:not(:focus-within) #typed { background: var(--cream); cursor: pointer; }
+#practice:not(:focus-within) #typed { background: var(--page); cursor: pointer; }
 #practice:not(:focus-within) #typed::after { content: "  klikni sem a piš"; color: var(--soft); }
 #input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 #hint { min-height: 1.5em; margin: 8px 0; }
@@ -109,11 +128,11 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 }
 .key::after { content: attr(data-shift); position: absolute; top: 2px; right: 5px; font-size: 11px; color: var(--soft); }
 /* odstín = prst, stejné pro obě ruce */
-.f0, .f8 { background: color-mix(in srgb, var(--blue) 30%, white); }
-.f1, .f7 { background: color-mix(in srgb, var(--blue) 8%, white); }
-.f2, .f6 { background: color-mix(in srgb, var(--blue) 20%, white); }
-.f3, .f5 { background: white; }
-.f4 { background: color-mix(in srgb, var(--blue) 8%, white); }
+.f0, .f8 { background: color-mix(in srgb, var(--ink) 30%, var(--surface)); }
+.f1, .f7 { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
+.f2, .f6 { background: color-mix(in srgb, var(--ink) 20%, var(--surface)); }
+.f3, .f5 { background: color-mix(in srgb, var(--ink) 0%, var(--surface)); }
+.f4 { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
 .key.press { background: var(--red); border-color: var(--red); color: white; transform: translateY(-3px); }
 .key.press::after { color: white; }
 .key.down { transform: translateY(2px) scale(.94); }
@@ -133,12 +152,12 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 #settings { max-width: 520px; margin: 0 auto; }
 #settings button { margin-right: 8px; }
 #settings a { overflow-wrap: anywhere; }
-#problem, #message { min-height: 1.5em; color: var(--red); }
-table { width: 100%; border-collapse: collapse; background: white; }
+#problem, #message { min-height: 1.5em; color: var(--warn); }
+table { width: 100%; border-collapse: collapse; background: var(--surface); }
 th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 #stats, #summary, table { font-variant-numeric: tabular-nums; }
 
-dialog { max-width: 360px; border: 3px solid var(--red); border-radius: 10px; padding: 18px 22px; color: var(--blue); }
+dialog { max-width: 360px; border: 3px solid var(--red); border-radius: 10px; padding: 18px 22px; color: var(--ink); background: var(--surface); }
 dialog::backdrop { background: color-mix(in srgb, var(--blue) 60%, transparent); }
 dialog h3 { margin-top: 0; }
 dialog button { margin-right: 8px; }
@@ -147,19 +166,19 @@ dialog button { margin-right: 8px; }
 #login { max-width: 360px; margin: 60px auto; border-top: 6px solid var(--red); }
 #login h1 { margin-top: 0; }
 #login label { display: block; margin-bottom: 10px; }
-#login input { display: block; width: 100%; padding: 8px; font: inherit; border: 1px solid var(--line); border-radius: 6px; }
+#login input { display: block; width: 100%; padding: 8px; font: inherit; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface); }
 .password { display: flex; gap: 4px; margin-bottom: 14px; }
 #login .password input { flex: 1; min-width: 0; }
 #eye { padding: 4px 8px; }
-#eye[aria-pressed="true"] { background: var(--blue); color: white; }
+#eye[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
 
 .skip { position: absolute; left: -999px; }
-.skip:focus-visible { left: 8px; top: 8px; z-index: 1; padding: 6px 10px; background: white; }
+.skip:focus-visible { left: 8px; top: 8px; z-index: 1; padding: 6px 10px; background: var(--surface); }
 
 /* animace – hýbe se jen transform a opacity */
 @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
 @keyframes pop { from { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.15); } }
-#login, #menu, #practice, #result, #overview, #settings, dialog[open] { animation: appear .25s ease-out; }
+#login, #menu, #practice, #result, #board, #overview, #settings, dialog[open] { animation: appear .25s ease-out; }
 #grade { animation: pop .5s ease-out; }
 #tips li { animation: appear .3s ease-out .2s backwards; }
 
@@ -171,3 +190,6 @@ dialog button { margin-right: 8px; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.me { font-weight: bold; background: var(--line); }
+#streak { margin: 0 0 10px; }

@@ -29,10 +29,13 @@
     <nav>
       <strong>Psaní všemi deseti</strong>
       <button data-view="menu">Lekce</button>
+      <button data-view="test">Test na minutu</button>
+      <button data-view="board">Žebříček</button>
       <button data-view="overview">Můj pokrok</button>
       <button data-view="settings">Nastavení</button>
       <span id="sync" role="status"></span>
       <b id="who"></b>
+      <button id="theme"></button>
       <button id="logout">Odhlásit</button>
     </nav>
 
@@ -44,6 +47,7 @@
 
       <section id="menu">
         <p id="total"></p>
+        <p id="streak"></p>
         <button id="resume" class="primary"></button>
         <p class="note">Dlouhé texty můžeš psát kdykoliv. U písmen se další úroveň otevře, když tu před ní napíšeš aspoň na 90&nbsp;%.</p>
         <div id="groups"></div>
@@ -58,7 +62,7 @@
         <input id="input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sem piš">
         <p id="hint" aria-live="polite"></p>
         <div id="keyboard" aria-hidden="true"></div>
-        <p class="note">Ve Windows měj zapnutou klávesnici <b>Čeština (QWERTZ)</b>, přepíná se přes Win + mezerník. Esc začne úroveň od začátku.</p>
+        <p class="note">Ve Windows měj zapnutou klávesnici <b>Čeština (QWERTZ)</b>, přepíná se přes Win + mezerník. Esc začne od začátku.</p>
       </section>
 
       <section id="result" class="card" hidden>
@@ -66,9 +70,20 @@
         <h3 id="verdict"></h3>
         <p id="summary"></p>
         <ul id="tips"></ul>
+        <button id="share" class="primary">Zapsat do žebříčku</button>
+        <p id="shared" role="status"></p>
         <button id="forward" class="primary">Další úroveň</button>
         <button id="again">Zkusit znovu</button>
         <button data-view="menu">Zpět na lekce</button>
+      </section>
+
+      <section id="board" hidden>
+        <p id="boardnote" role="status"></p>
+        <table>
+          <thead><tr><th>Pořadí</th><th>Jméno</th><th>Znaků/min</th><th>Přesnost</th><th>Kdy</th></tr></thead>
+          <tbody id="scores"></tbody>
+        </table>
+        <p class="note">Počítá se nejlepší minutový test s přesností aspoň 90&nbsp;%. Zapisuje se, jen když sám klikneš.</p>
       </section>
 
       <section id="overview" hidden>

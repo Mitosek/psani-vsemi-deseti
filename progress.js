@@ -23,7 +23,20 @@ async function hashPassword(name, password) {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-const newUser = pass => ({ pass, last: 0, open: {}, done: {} });
+const newUser = pass => ({ pass, last: 0, open: {}, done: {}, days: [] });
+
+// den podle místního času, např. 2026-12-11
+const dayKey = date => new Date(date).toLocaleDateString('sv-SE');
+
+// kolik dní v řadě se psalo; dnešek se ještě dá dohnat, takže řadu nepřeruší
+function streak(user, today = new Date()) {
+  const days = new Set([...(user.days || []), ...Object.values(user.done).flat().map(run => dayKey(run.date))]);
+  const day = new Date(today);
+  if (!days.has(dayKey(day))) day.setDate(day.getDate() - 1);
+  let count = 0;
+  for (; days.has(dayKey(day)); day.setDate(day.getDate() - 1)) count++;
+  return count;
+}
 
 // Hvězdičky: 1 = prošel, 2 a 3 chtějí navíc rychlost, která s dalšími skupinami roste.
 function targets(group) {
@@ -87,7 +100,8 @@ function mergeUsers(a, b) {
     if (runs.length) done[name] = runs;
   }
   const knows = (newer.resetAt || 0) === resetAt;
-  return { ...newer, done, resetAt, open: knows ? newer.open : {}, last: knows ? newer.last : 0 };
+  const days = [...new Set([older, newer].flatMap(u => ((u.resetAt || 0) === resetAt ? u.days || [] : [])))].sort();
+  return { ...newer, done, days, resetAt, open: knows ? newer.open : {}, last: knows ? newer.last : 0 };
 }
 
-if (typeof module !== 'undefined') module.exports = { targets, stars, unlocked, advice, worst, mergeUsers };
+if (typeof module !== 'undefined') module.exports = { dayKey, streak, targets, stars, unlocked, advice, worst, mergeUsers };

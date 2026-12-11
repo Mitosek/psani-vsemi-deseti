@@ -9,6 +9,10 @@ let current = 0;     // číslo úrovně
 let lines, row;      // řádky textu a na kterém jsme
 let prev;            // co bylo v řádku před posledním úhozem
 let hits, errors, fixes, time, bad, last;
+let testing = false;       // běží minutový test, ne úroveň
+let started, countdown;    // kdy test začal
+let score;                 // výsledek testu, který jde zapsat do žebříčku
+const MINUTE = 60000;
 
 // --- klávesnice a seznam lekcí ---
 
@@ -140,13 +144,14 @@ function keep() {
 
 // --- průběh lekce ---
 
-const VIEWS = ['menu', 'practice', 'result', 'overview', 'settings'];
+const VIEWS = ['menu', 'practice', 'result', 'board', 'overview', 'settings'];
 
 function show(id, title) {
+  stopTest();
   for (const view of VIEWS) $(view).hidden = view !== id;
   $('title').textContent = title;
   $('stats').textContent = '';
-  document.querySelectorAll('nav [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+  document.querySelectorAll('nav [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === (testing && id === 'practice' ? 'test' : id)));
 }
 
 const levelName = level => `${LESSONS[level.group].name} · ${level.step}`;
@@ -182,6 +187,10 @@ function menu() {
 
   const earned = LEVELS.reduce((sum, level) => sum + best(level), 0);
   $('total').textContent = `Máš ${earned} z ${LEVELS.length * 3} hvězd.`;
+  const days = streak(user);
+  $('streak').textContent = days
+    ? `Dní v řadě: ${days}.${(user.days || []).includes(dayKey(Date.now())) ? '' : ' Dnes ještě nemáš nic dopsáno, ať o ně nepřijdeš.'}`
+    : 'Dopiš dnes jednu úroveň nebo test a začne ti denní série.';
   const resume = unlocked(LEVELS, user.last, user.done) ? user.last : 0;
   $('resume').textContent = `Pokračovat: ${levelName(LEVELS[resume])}`;
   $('resume').onclick = () => open(resume);
@@ -191,6 +200,7 @@ function menu() {
 // --- průběh úrovně ---
 
 function open(i) {
+  testing = false;
   current = i;
   const { id, text } = LEVELS[i];
   lines = splitLines(text);
@@ -211,6 +221,7 @@ function open(i) {
 }
 
 function restart() {
+  if (testing) return startTest();
   delete user.open[LEVELS[current].id];
   open(current);
 }
@@ -260,7 +271,12 @@ function render() {
       $('hint').textContent = describe(ch, strokes);
     }
   }
-  $('stats').textContent = `řádek ${row + 1}/${lines.length} · ${speed()} znaků/min · přesnost ${accuracy()} % · chyby ${errors} · mazání ${fixes}`;
+  stats();
+}
+
+function stats() {
+  const where = testing ? `zbývá ${Math.ceil((MINUTE - time) / 1000)} s` : `řádek ${row + 1}/${lines.length}`;
+  $('stats').textContent = `${where} · ${speed()} znaků/min · přesnost ${accuracy()} % · chyby ${errors} · mazání ${fixes}`;
 }
 
 function highlight(strokes) {
@@ -300,10 +316,20 @@ function check() {
   const value = input.value;
   if (value === prev) return;
 
-  // pauzy delší než 5 s se do času nepočítají
   const now = Date.now();
-  if (last) time += Math.min(now - last, 5000);
-  last = now;
+  if (testing) {
+    // v testu běží hodiny pořád, od prvního úhozu
+    if (!started) {
+      started = now;
+      countdown = setInterval(tick, 250);
+    }
+    time = now - started;
+    if (time >= MINUTE) return finishTest();
+  } else {
+    // pauzy delší než 5 s se do času nepočítají
+    if (last) time += Math.min(now - last, 5000);
+    last = now;
+  }
 
   const errorsBefore = errors;
   let same = 0;
@@ -320,14 +346,122 @@ function check() {
   if (errors > errorsBefore) animate('typed', { transform: ['none', 'translateX(-7px)', 'translateX(6px)', 'translateX(-3px)', 'none'] });
 
   if (value === line) {
-    if (row === lines.length - 1) return finish();
+    if (row === lines.length - 1) return testing ? finishTest() : finish();
     row++;
     input.value = prev = '';
     animate('target', { opacity: [0, 1], transform: ['translateY(14px)', 'none'] });
   }
-  user.open[LEVELS[current].id] = { row, typed: prev, hits, errors, fixes, time, bad };
-  save();
+  if (!testing) {
+    user.open[LEVELS[current].id] = { row, typed: prev, hits, errors, fixes, time, bad };
+    save();
+  }
   render();
+}
+
+// --- minutový test ---
+
+function startTest() {
+  testing = true;
+  const words = [];
+  while (words.length < 300) words.push(...[...WORDS].sort(() => Math.random() - 0.5));
+  lines = splitLines(words.slice(0, 300).join(' '));
+  row = hits = errors = fixes = time = 0;
+  bad = {};
+  input.value = prev = '';
+  show('practice', 'Test na minutu');
+  started = null;
+  render();
+  input.focus();
+}
+
+function tick() {
+  time = Math.min(Date.now() - started, MINUTE);
+  if (time >= MINUTE) return finishTest();
+  stats();
+}
+
+function stopTest() {
+  clearInterval(countdown);
+}
+
+function addDay() {
+  user.days = [...new Set([...(user.days || []), dayKey(Date.now())])].slice(-400);
+}
+
+function finishTest() {
+  time = MINUTE;
+  score = { name: userName, speed: speed(), accuracy: accuracy(), date: Date.now() };
+  const runs = (user.done.test ||= []);
+  const record = Math.max(0, ...runs.map(run => run.speed));
+  runs.push({ date: score.date, speed: score.speed, accuracy: score.accuracy, errors, fixes, bad });
+  if (runs.length > 20) runs.shift();
+  addDay();
+  save();
+
+  show('result', 'Test na minutu');
+  $('grade').textContent = score.speed;
+  $('grade').setAttribute('aria-label', `${score.speed} znaků za minutu`);
+  $('verdict').textContent = 'znaků za minutu';
+  $('summary').textContent = `přesnost ${score.accuracy} % · chyby ${errors} · mazání ${fixes}`;
+  const tips = [record && score.speed > record ? `Nový rekord! Dřív to bylo ${record}.` : record ? `Tvůj rekord je ${Math.max(record, score.speed)}.` : 'Tohle je tvůj první test.'];
+  const canShare = cloudOn() && score.accuracy >= 90 && score.speed > 0;
+  if (score.accuracy < 90) tips.push('Do žebříčku je potřeba přesnost aspoň 90 %.');
+  list($('tips'), tips);
+  resultButtons(false, canShare);
+  $('again').focus();
+}
+
+function resultButtons(next, share) {
+  $('forward').hidden = !next;
+  $('share').hidden = !share;
+  $('share').disabled = false;
+  $('shared').textContent = '';
+}
+
+// --- žebříček ---
+
+const NO_RULES = 'Žebříček ještě není ve Firebase povolený (je potřeba nahrát nová pravidla).';
+const boardError = error => (String(error.message).includes('Permission denied') ? NO_RULES : 'Nepodařilo se připojit. Zkus to znovu.');
+
+$('share').onclick = async () => {
+  $('share').disabled = true;
+  $('shared').textContent = 'Zapisuju…';
+  try {
+    const added = await cloudPostScore(loadAll().session, score);
+    $('shared').textContent = added ? 'Zapsáno. Najdeš se v Žebříčku.' : 'V žebříčku už máš lepší výsledek.';
+  } catch (error) {
+    $('shared').textContent = boardError(error);
+    $('share').disabled = false;
+  }
+};
+
+async function board() {
+  show('board', 'Žebříček');
+  $('scores').replaceChildren();
+  const { session } = loadAll();
+  if (!cloudOn() || !session) return ($('boardnote').textContent = 'Žebříček funguje jen s účtem přes internet.');
+  $('boardnote').textContent = 'Načítám…';
+  try {
+    const entries = (await cloudScores(session)).sort(([, a], [, b]) => b.speed - a.speed).slice(0, 20);
+    $('scores').replaceChildren(...entries.map(([uid, e], i) => {
+      const tr = tableRow([`${i + 1}.`, e.name, e.speed, `${e.accuracy} %`, new Date(e.date).toLocaleDateString('cs')]);
+      tr.classList.toggle('me', uid === session.uid);
+      return tr;
+    }));
+    $('boardnote').textContent = entries.length ? '' : 'Zatím tu nikdo není. Udělej si test na minutu a buď první.';
+  } catch (error) {
+    $('boardnote').textContent = boardError(error);
+  }
+}
+
+function tableRow(texts) {
+  const tr = document.createElement('tr');
+  for (const text of texts) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    tr.append(td);
+  }
+  return tr;
 }
 
 // --- hodnocení ---
@@ -345,6 +479,7 @@ function finish() {
   runs.push(result);
   if (runs.length > 20) runs.shift();
   delete user.open[level.id];
+  addDay();
   save();
 
   show('result', `${levelName(level)} – ${level.label}`);
@@ -354,7 +489,7 @@ function finish() {
   $('summary').textContent = `${result.speed} znaků/min · přesnost ${result.accuracy} % · chyby ${errors} · mazání ${fixes}`;
   list($('tips'), tips);
   const next = current + 1;
-  $('forward').hidden = next === LEVELS.length || !unlocked(LEVELS, next, user.done);
+  resultButtons(next < LEVELS.length && unlocked(LEVELS, next, user.done), false);
   ($('forward').hidden ? $('again') : $('forward')).focus();
 }
 
@@ -376,13 +511,7 @@ function overview() {
     }
     const first = runs[0];
     const latest = runs.at(-1);
-    const tr = document.createElement('tr');
-    for (const text of [levelName(level), runs.length, `${first.speed} → ${latest.speed}`, `${first.accuracy} → ${latest.accuracy} %`, starText(best(level))]) {
-      const td = document.createElement('td');
-      td.textContent = text;
-      tr.append(td);
-    }
-    return tr;
+    return tableRow([levelName(level), runs.length, `${first.speed} → ${latest.speed}`, `${first.accuracy} → ${latest.accuracy} %`, starText(best(level))]);
   }));
 
   const passed = done.filter(best);
@@ -391,6 +520,7 @@ function overview() {
   if (weak.length) tips.push(`Nejčastěji chybuješ v: ${weak.map(([ch]) => showChar(ch)).join(', ')}.`);
   const poor = done.find(level => best(level) < 2);
   if (poor) tips.push(`Na víc hvězd zkus ${levelName(poor)}.`);
+  if (user.done.test) tips.push(`Rekord v testu na minutu: ${Math.max(...user.done.test.map(run => run.speed))} znaků.`);
   list($('totals'), tips);
   show('overview', 'Můj pokrok');
 }
@@ -412,9 +542,18 @@ function settings() {
 
 $('wipe').onclick = async () => {
   if (!(await ask('Smažou se všechny hvězdy i rozdělané úrovně. Účet zůstane.'))) return;
-  user = { ...user, done: {}, open: {}, last: 0, resetAt: Date.now() };
+  const { session } = loadAll();
+  user = { ...user, done: {}, open: {}, days: [], last: 0, resetAt: Date.now() };
   save();
   await sync();
+  if (cloudOn() && session) {
+    try {
+      await cloudRemoveScore(session);
+    } catch {
+      $('problem').textContent = 'Postup je smazaný, ale ze žebříčku se tě nepodařilo odebrat. Zkus to znovu s internetem.';
+      return;
+    }
+  }
   menu();
 };
 
@@ -442,6 +581,7 @@ $('remove').onclick = async () => {
 };
 
 function leave() {
+  stopTest();
   userName = null;
   $('sync').textContent = '';
   $('app').hidden = true;
@@ -449,7 +589,7 @@ function leave() {
   $('name').focus();
 }
 
-const views = { menu, overview, settings };
+const views = { menu, test: startTest, board, overview, settings };
 document.querySelectorAll('[data-view]').forEach(b => (b.onclick = () => views[b.dataset.view]()));
 
 // píše se jen na konci řádku, opravuje se jen mazáním
@@ -463,6 +603,20 @@ input.addEventListener('drop', e => e.preventDefault());
 $('practice').addEventListener('click', () => input.focus());
 $('again').onclick = restart;
 $('forward').onclick = () => open(current + 1);
+
+// --- tmavý režim ---
+
+function theme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('theme').textContent = dark ? 'Světlý režim' : 'Tmavý režim';
+}
+$('theme').onclick = () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  localStorage.setItem('psani-theme', dark ? 'dark' : 'light');
+  theme(dark);
+};
+const savedTheme = localStorage.getItem('psani-theme');
+theme(savedTheme ? savedTheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
 
 $('eye').onclick = () => {
   const hidden = $('password').type === 'password';

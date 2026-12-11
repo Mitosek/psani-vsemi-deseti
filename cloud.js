@@ -23,7 +23,9 @@ async function cloudSign(isNew, name, password) {
   return { uid: body.localId, refresh: body.refreshToken };
 }
 
-async function userUrl({ uid, refresh }) {
+const userUrl = session => dbUrl(session, `users/${session.uid}`);
+
+async function dbUrl({ uid, refresh }, path) {
   if (idToken?.uid !== uid || idToken.expires < Date.now()) {
     const body = await request(`https://securetoken.googleapis.com/v1/token?key=${CLOUD.apiKey}`, {
       method: 'POST',
@@ -31,7 +33,7 @@ async function userUrl({ uid, refresh }) {
     });
     idToken = { value: body.id_token, uid, expires: Date.now() + 50 * 60000 };
   }
-  return `${CLOUD.databaseURL.replace(/\/$/, '')}/users/${uid}.json?auth=${idToken.value}`;
+  return `${CLOUD.databaseURL.replace(/\/$/, '')}/${path}.json?auth=${idToken.value}`;
 }
 
 // Ukládá se jako text: Firebase nesnese v názvech tečku ani lomítko, a ty mezi chybami jsou.
@@ -46,6 +48,7 @@ async function cloudPush(session, user) {
 
 // nejdřív pokrok, potom samotný účet
 async function cloudDelete(session) {
+  await cloudRemoveScore(session);
   await request(await userUrl(session), { method: 'DELETE' });
   await request(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${CLOUD.apiKey}`, {
     method: 'POST',
@@ -53,6 +56,31 @@ async function cloudDelete(session) {
     body: JSON.stringify({ idToken: idToken.value }),
   });
   idToken = null;
+}
+
+// --- žebříček ---
+
+const scoreUrl = session => dbUrl(session, `leaderboard/${session.uid}`);
+
+async function cloudScores(session) {
+  return Object.entries((await request(await dbUrl(session, 'leaderboard'))) || {});
+}
+
+// ukládá se jen nejlepší výsledek; vrací, jestli se zapsal
+async function cloudPostScore(session, entry) {
+  const old = await request(await scoreUrl(session));
+  if (old && old.speed >= entry.speed) return false;
+  await request(await scoreUrl(session), { method: 'PUT', body: JSON.stringify(entry) });
+  return true;
+}
+
+async function cloudRemoveScore(session) {
+  try {
+    await request(await scoreUrl(session), { method: 'DELETE' });
+  } catch (error) {
+    // bez pravidel pro žebříček tam nic být nemůže, takže není co mazat
+    if (!String(error.message).includes('Permission denied')) throw error;
+  }
 }
 
 function cloudError(message) {

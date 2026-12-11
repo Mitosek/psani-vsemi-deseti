@@ -5,6 +5,18 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid"
       }
+    },
+    "leaderboard": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'speed', 'accuracy', 'date'])",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "speed": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1200" },
+        "accuracy": { ".validate": "newData.isNumber() && newData.val() >= 90 && newData.val() <= 100" },
+        "date": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }
